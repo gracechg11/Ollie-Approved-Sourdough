@@ -269,7 +269,7 @@ textarea { min-height: 100px; resize: vertical; }
 .form-status.fail { display: block; background: #fbe9e5; color: #8f2d20; border: 1px solid #ecbcb2; }
 
 /* ---------- Footer ---------- */
-footer { background: var(--olive); color: #dcd9c6; padding-block: 2.5rem; text-align: center; font-size: .92rem; }
+footer { background: var(--orange); color: var(--cream); padding-block: 2.5rem; text-align: center; font-size: .92rem; }
 footer img { width: 150px; margin: 0 auto 1rem; }
 footer p { margin: .2rem 0; }
 
@@ -313,9 +313,9 @@ footer p { margin: .2rem 0; }
 .special-link {
   display: inline-block; margin-top: 1rem; font-family: var(--display); font-variation-settings: "SOFT" 100;
   font-weight: 700; font-size: clamp(1.3rem, 2.6vw, 1.6rem); color: var(--orange); text-decoration: none;
-  border-bottom: 3px solid var(--lavender); line-height: 1.3; transition: border-color .15s;
+  line-height: 1.3;
 }
-.special-link:hover { color: var(--orange-dark); border-color: var(--orange); }
+.special-link:hover { color: var(--orange-dark); }
 .special-link span { display: inline-block; transition: transform .15s; }
 .special-link:hover span { transform: translateX(4px); }
 .nav-links a[aria-current="page"] { color: var(--orange); }
@@ -371,3 +371,22 @@ footer p { margin: .2rem 0; }
 .addin-card span { font-size: .92rem; color: #4b4f3f; }
 .cta-band { text-align: center; }
 .cta-band .btn { margin-top: .5rem; }
+
+/* ---------- Hand-lettered headings ---------- */
+.lettered { margin: 0 0 .6rem; line-height: 0; }
+.lettered img { display: inline-block; height: auto; }
+#hungry-title img { width: min(94vw, 820px); }
+#order-title img { width: min(88vw, 380px); }
+#pickup-title img { width: min(88vw, 460px); }
+#hungry-title, #pickup-title { text-align: center; }
+
+/* ---------- Order section on phones: hide the mascot ---------- */
+@media (max-width: 860px) { .form-intro > img { display: none; } .special-link { margin-top: 0; } }
+
+/* ---------- Prices ---------- */
+.product-price { margin-top: .45rem; font-weight: 700; font-size: 1.05rem; color: var(--olive); }
+.product-grid[data-group="box"] .product-price { display: none; }
+.price-tag { font-weight: 700; color: var(--olive); }
+.summary-total { margin: .5rem 0 0; font-weight: 700; color: #fff; font-size: 1.05rem; }
+.recap-total { margin: .5rem 0 0; font-weight: 700; }
+footer p { color: var(--cream); }

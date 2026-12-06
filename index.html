@@ -35,7 +35,7 @@
       <div>
         <h1 class="sr-only">Ollie Approved Sourdough, organic bakery</h1>
         <img class="hero-logo" src="assets/logo-wordmark-cream.webp" alt="" width="900" height="306" />
-        <p>Small-batch sourdough, taste-tested by Ollie.</p>
+        <p>Small-batch sourdough,<br />taste-tested by Ollie.</p>
         <a class="btn" href="#hungry">Start your order</a>
       </div>
     </header>
@@ -45,7 +45,7 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow" id="week-label">This week's bake</span>
-          <h2 id="hungry-title">How hungry are you?</h2>
+          <h2 id="hungry-title" class="lettered"><img src="assets/title-how-hungry.webp" alt="How hungry are you?" width="1300" height="138" /></h2>
           <p>Pick a size to open the menu.</p>
         </div>
 
@@ -54,6 +54,7 @@
             <div class="size-art"><img class="s" src="assets/bread-mock-loaf.webp" alt="" /></div>
             <div>
               <span class="size-title">Single mini loaf</span>
+              <span class="size-sub">100g &middot; from $2.50</span>
               <span class="chip">Subject to availability</span>
             </div>
           </button>
@@ -61,7 +62,7 @@
             <div class="size-art"><img class="m" src="assets/bread-mock-loaf.webp" alt="" /></div>
             <div>
               <span class="size-title">Loaf</span>
-              <span class="size-sub">500g</span>
+              <span class="size-sub">500g &middot; from $8</span>
             </div>
           </button>
           <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-box" data-panel="box">
@@ -73,7 +74,7 @@
             </div>
             <div>
               <span class="size-title">Package</span>
-              <span class="size-sub">4 or 6 mini loaves</span>
+              <span class="size-sub">4 or 6 mini loaves &middot; from $10</span>
             </div>
           </button>
         </div>
@@ -93,6 +94,7 @@
                   <output id="mini-qty" aria-live="polite">0</output>
                   <button type="button" data-mini="1" aria-label="Add one mini loaf">+</button>
                 </div>
+                <span class="price-tag" id="mini-price"></span>
               </div>
             </div>
           </div>
@@ -135,7 +137,7 @@
             </label>
             <label class="recipe-opt">
               <input type="radio" name="recipe" value="organic" />
-              <span><strong>Organic</strong><small>Certified organic flour &amp; add-ins</small></span>
+              <span><strong>Organic</strong><small>+$2 per loaf &middot; +$0.50 per mini</small></span>
             </label>
           </div>
         </fieldset>
@@ -144,6 +146,7 @@
           <div>
             <strong>Your order</strong>
             <ul id="summary-list"><li class="empty">Nothing yet. Pick a size above to start.</li></ul>
+            <p class="summary-total" id="summary-total" hidden></p>
           </div>
           <a class="btn" href="#order" id="to-form">Continue to your details</a>
         </div>
@@ -155,7 +158,7 @@
       <div class="container form-wrap">
         <div class="form-intro">
           <span class="eyebrow">Last step</span>
-          <h2 id="order-title">Send your order inquiry</h2>
+          <h2 id="order-title" class="lettered"><img src="assets/title-send-inquiry.webp" alt="Send your order inquiry!" width="1000" height="258" /></h2>
           <p>This is a request, not a final order. We'll reply within 24 hours to confirm availability, your total, and the pickup address.</p>
           <img src="assets/logo-mascot-orange.webp" alt="Ollie the dog hugging a loaf of bread" width="292" height="298" />
           <a class="special-link" href="about.html">Wait, what makes our bread <span style="white-space:nowrap">special? <span aria-hidden="true">&rarr;</span></span></a>
@@ -210,7 +213,7 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Fresh every weekend</span>
-          <h2 id="pickup-title">Pickup Details</h2>
+          <h2 id="pickup-title" class="lettered"><img src="assets/title-pickup.webp" alt="Pick up details:" width="1100" height="130" /></h2>
           <p>All orders are pickup only for now. Bring a tote if you have one; loaves come wrapped in paper.</p>
         </div>
         <div class="info-grid">
@@ -261,11 +264,26 @@
       { id: "classic", name: "Classic Loaf", photo: "assets/bread-mock-loaf.webp",
         desc: "Our everyday sourdough: crackly crust, tangy open crumb.", addins: "Just the four base ingredients" },
       { id: "honey-walnut", name: "Honey Walnut", photo: "assets/bread-mock-loaf.webp",
-        desc: "Toasted walnuts and a drizzle of local honey.", addins: "Honey, toasted walnuts (tree nuts)" },
+        flavored: true, desc: "Toasted walnuts and a drizzle of local honey.", addins: "Honey, toasted walnuts (tree nuts)" },
       { id: "blueberry-lemon", name: "Blueberry Lemon", photo: "assets/bread-mock-loaf.webp",
-        desc: "Bright lemon zest with sweet dried blueberries.", addins: "Dried blueberries, fresh lemon zest" }
+        flavored: true, desc: "Bright lemon zest with sweet dried blueberries.", addins: "Dried blueberries, fresh lemon zest" }
     ];
     const LOAF_MAX = 6;
+
+    // Prices in dollars. Organic adds the surcharge shown.
+    const PRICES = {
+      loaf: { pretzel: 8, classic: 8, "honey-walnut": 10, "blueberry-lemon": 10 },
+      loafOrganic: 2,
+      mini: 2.5, miniFlavored: 1, miniOrganic: 0.5,   // "flavored" = honey walnut, blueberry lemon
+      box: { 4: 10, 6: 14 }, boxOrganic: { 4: 2, 6: 3 }
+    };
+    const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
+    const organic = () => state.recipe === "organic";
+    const loafPrice = id => PRICES.loaf[id] + (organic() ? PRICES.loafOrganic : 0);
+    const miniPrice = pref => PRICES.mini
+      + (pref !== "any" && PRODUCTS.find(p => p.id === pref).flavored ? PRICES.miniFlavored : 0)
+      + (organic() ? PRICES.miniOrganic : 0);
+    const boxPrice = size => PRICES.box[size] + (organic() ? PRICES.boxOrganic[size] : 0);
 
     // ---- State ---------------------------------------------------------------
     const state = {
@@ -316,6 +334,7 @@
             <span class="product-name"></span>
             <span class="organic-chip">Organic</span>
             <span class="product-desc"></span>
+            <span class="product-price"></span>
             <span class="product-cta">+ Add</span>
           </button>
           <div class="stepper">
@@ -371,20 +390,28 @@
       r.addEventListener("change", () => { state.recipe = r.value; render(); }));
 
     // ---- Render --------------------------------------------------------------
-    function orderLines() {
-      const lines = [];
+    function orderItems() {
+      const items = [];
       if (state.mini.qty) {
         const pref = state.mini.pref === "any" ? "any flavor" : nameOf(state.mini.pref);
-        lines.push(`${state.mini.qty} x Single mini loaf (${pref}, subject to availability)`);
+        items.push({ text: `${state.mini.qty} x Single mini loaf (${pref}, subject to availability)`, cost: state.mini.qty * miniPrice(state.mini.pref) });
       }
-      PRODUCTS.forEach(p => { if (state.loaf[p.id]) lines.push(`${state.loaf[p.id]} x ${p.name} loaf (500g)`); });
+      PRODUCTS.forEach(p => {
+        const q = state.loaf[p.id];
+        if (q) items.push({ text: `${q} x ${p.name} loaf (500g)`, cost: q * loafPrice(p.id) });
+      });
       const n = boxCount();
       if (n) {
         const picks = PRODUCTS.filter(p => state.box.items[p.id]).map(p => `${state.box.items[p.id]} ${p.name}`).join(", ");
-        lines.push(`1 x Box of ${state.box.size} mini loaves: ${picks}` + (n < state.box.size ? ` (${state.box.size - n} still to choose)` : ""));
+        items.push({ text: `1 x Box of ${state.box.size} mini loaves: ${picks}` + (n < state.box.size ? ` (${state.box.size - n} still to choose)` : ""), cost: boxPrice(state.box.size) });
       }
-      if (lines.length) lines.unshift(`Ingredients: ${state.recipe === "organic" ? "Organic" : "Classic"}`);
-      return lines;
+      return items;
+    }
+    const orderTotal = () => orderItems().reduce((a, it) => a + it.cost, 0);
+    function orderLines() {
+      const items = orderItems();
+      if (!items.length) return [];
+      return [`Ingredients: ${organic() ? "Organic" : "Classic"}`, ...items.map(it => `${it.text}: ${money(it.cost)}`)];
     }
 
     function render() {
@@ -408,7 +435,15 @@
         });
       });
 
-      document.body.classList.toggle("is-organic", state.recipe === "organic");
+      document.body.classList.toggle("is-organic", organic());
+      document.querySelectorAll('.product-grid[data-group="loaf"] .product').forEach(card =>
+        card.querySelector(".product-price").textContent = money(loafPrice(card.dataset.id)));
+      document.getElementById("mini-price").textContent = money(miniPrice(state.mini.pref)) + " each";
+      [...document.getElementById("box-size").options].forEach(o =>
+        o.textContent = `Box of ${o.value} mini loaves: ${money(boxPrice(+o.value))}`);
+      const total = orderTotal(), totalEl = document.getElementById("summary-total");
+      totalEl.hidden = total === 0;
+      totalEl.textContent = `Estimated total: ${money(total)}`;
 
       const n = boxCount();
       document.getElementById("box-progress").textContent =
@@ -426,7 +461,7 @@
       document.getElementById("summary-list").innerHTML =
         html || `<li class="empty">Nothing yet. Pick a size above to start.</li>`;
       document.getElementById("recap-body").innerHTML = html
-        ? `<ul>${html}</ul>`
+        ? `<ul>${html}</ul><p class="recap-total">Estimated total: ${money(orderTotal())}</p>`
         : `<p style="margin:.3rem 0 0">Nothing selected yet. <a href="#hungry">Choose from the menu</a>.</p>`;
       if (lines.length) document.getElementById("recap").classList.remove("invalid");
     }
@@ -475,6 +510,7 @@
       const body = [
         "Hi Ollie Approved Sourdough,", "", "I'd like to place an order inquiry:", "",
         ...lines.map(l => "- " + l), "",
+        `Estimated total: ${money(orderTotal())} (to be confirmed)`, "",
         `Pickup: ${pickup}`, "", `Name: ${name}`, `Email: ${email}`,
         phone ? `Phone: ${phone}` : null,
         notes ? `\nNotes: ${notes}` : null
