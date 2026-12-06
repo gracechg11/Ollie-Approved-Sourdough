@@ -32,7 +32,7 @@
     <!-- Intro -->
     <header class="about-hero">
       <div class="container">
-        <img src="assets/logo-badge-orange.webp" alt="Ollie Approved Sourdough badge, est. 2026" width="600" height="711" />
+        <img class="hero-badge" src="assets/logo-badge-olive.webp" alt="Ollie Approved Sourdough badge, est. 2026" width="600" height="711" />
         <span class="eyebrow">About us</span>
         <h1 class="lettered"><img src="assets/title-what-makes.webp" alt="What makes our bread special?" width="1400" height="96" /></h1>
         <p>A recipe learned from friends abroad, four simple ingredients, and one very serious taste-tester.</p>
@@ -149,7 +149,7 @@
               <tr><th scope="row">Flour</th><td>Unbleached bread flour and whole wheat</td><td>Certified organic bread flour and whole wheat</td></tr>
               <tr><th scope="row">Add-ins</th><td>High-quality conventional ingredients</td><td>Organic wherever available</td></tr>
               <tr><th scope="row">Water, salt &amp; starter</th><td colspan="2" style="text-align:center">The same for both</td></tr>
-              <tr><th scope="row">Price</th><td>500g loaf from $8 &middot; mini from $2.50 &middot; box from $10</td><td>+$2 per loaf &middot; +$0.50 per mini &middot; +$2/$3 per box of 4/6</td></tr>
+              <tr><th scope="row">Price</th><td>500g loaf from $8 &middot; mini from $3 &middot; box from $10</td><td>+$2 per loaf &middot; +$0.50 per mini &middot; +$2/$3 per box of 4/6</td></tr>
             </tbody>
           </table>
         </div>
@@ -157,17 +157,17 @@
     </section>
 
     <!-- Add-ins & allergens -->
-    <section style="background:var(--paper)" aria-labelledby="addins-title">
+    <section class="slate flavors-section" aria-labelledby="addins-title">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Flavors</span>
           <h2 id="addins-title">What's in each flavor</h2>
         </div>
         <div class="addins-grid">
-          <div class="addin-card"><img src="assets/bread-pretzel-bun.webp" alt="" /><div><strong>Pretzel Bun</strong><span>Food-grade lye bath, pretzel salt</span></div></div>
-          <div class="addin-card"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Classic Loaf</strong><span>Just the four base ingredients</span></div></div>
-          <div class="addin-card"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Honey Walnut</strong><span>Honey, toasted walnuts (tree nuts)</span></div></div>
-          <div class="addin-card"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Blueberry Lemon</strong><span>Dried blueberries, fresh lemon zest</span></div></div>
+          <button type="button" class="addin-card" data-flavor="pretzel" aria-haspopup="dialog"><img src="assets/bread-pretzel-bun.webp" alt="" /><div><strong>Pretzel Bun</strong><span>Dipped in a food-grade lye bath and topped with pretzel salt</span><span class="see-all">See all ingredients &rarr;</span></div></button>
+          <button type="button" class="addin-card" data-flavor="classic" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Classic Loaf</strong><span>Just the four base ingredients</span><span class="see-all">See all ingredients &rarr;</span></div></button>
+          <button type="button" class="addin-card" data-flavor="honey-walnut" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Honey Walnut</strong><span>Honey and toasted walnuts</span><span class="see-all">See all ingredients &rarr;</span></div></button>
+          <button type="button" class="addin-card" data-flavor="blueberry-lemon" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Blueberry Lemon</strong><span>Dried blueberries and fresh lemon zest</span><span class="see-all">See all ingredients &rarr;</span></div></button>
         </div>
         <div class="allergen" role="note" style="margin-top:1.5rem"><strong>Allergens:</strong> every bake contains <strong>wheat (gluten)</strong>. Our kitchen also handles tree nuts and dairy, so cross-contact is possible. Please mention allergies when you order.</div>
       </div>
@@ -187,6 +187,47 @@
     <p>Pickup Fridays &amp; Saturdays &middot; Order by Wednesday 8 pm</p>
     <p>&copy; <span id="year">2026</span> Ollie Approved Sourdough</p>
   </footer>
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <dialog class="flavor-dialog" id="flavor-pretzel" aria-labelledby="flavor-pretzel-title">
+    <button type="button" class="dialog-close" aria-label="Close">&times;</button>
+    <img src="assets/bread-pretzel-bun.webp" alt="Pretzel Bun" />
+    <h3 id="flavor-pretzel-title">Pretzel Bun</h3>
+    <p class="dialog-sub">Full ingredient list</p>
+    <ul><li>Bread flour (organic if you choose organic)</li><li>Stone-ground whole wheat flour</li><li>Filtered water</li><li>Sea salt</li><li>Wild sourdough starter (flour, water)</li><li>Food-grade lye bath for the crust (it bakes off completely)</li><li>Pretzel salt</li></ul>
+    <p class="dialog-allergen"><strong>Contains:</strong> Wheat (gluten). Made in a kitchen that also handles tree nuts and dairy.</p>
+  </dialog>
+  <dialog class="flavor-dialog" id="flavor-classic" aria-labelledby="flavor-classic-title">
+    <button type="button" class="dialog-close" aria-label="Close">&times;</button>
+    <img src="assets/bread-mock-loaf.webp" alt="Classic Loaf" />
+    <h3 id="flavor-classic-title">Classic Loaf</h3>
+    <p class="dialog-sub">Full ingredient list</p>
+    <ul><li>Bread flour (organic if you choose organic)</li><li>Stone-ground whole wheat flour</li><li>Filtered water</li><li>Sea salt</li><li>Wild sourdough starter (flour, water)</li></ul>
+    <p class="dialog-allergen"><strong>Contains:</strong> Wheat (gluten). Made in a kitchen that also handles tree nuts and dairy.</p>
+  </dialog>
+  <dialog class="flavor-dialog" id="flavor-honey-walnut" aria-labelledby="flavor-honey-walnut-title">
+    <button type="button" class="dialog-close" aria-label="Close">&times;</button>
+    <img src="assets/bread-mock-loaf.webp" alt="Honey Walnut" />
+    <h3 id="flavor-honey-walnut-title">Honey Walnut</h3>
+    <p class="dialog-sub">Full ingredient list</p>
+    <ul><li>Bread flour (organic if you choose organic)</li><li>Stone-ground whole wheat flour</li><li>Filtered water</li><li>Sea salt</li><li>Wild sourdough starter (flour, water)</li><li>Honey</li><li>Toasted walnuts</li></ul>
+    <p class="dialog-allergen"><strong>Contains:</strong> Wheat (gluten), tree nuts (walnuts). Made in a kitchen that also handles tree nuts and dairy.</p>
+  </dialog>
+  <dialog class="flavor-dialog" id="flavor-blueberry-lemon" aria-labelledby="flavor-blueberry-lemon-title">
+    <button type="button" class="dialog-close" aria-label="Close">&times;</button>
+    <img src="assets/bread-mock-loaf.webp" alt="Blueberry Lemon" />
+    <h3 id="flavor-blueberry-lemon-title">Blueberry Lemon</h3>
+    <p class="dialog-sub">Full ingredient list</p>
+    <ul><li>Bread flour (organic if you choose organic)</li><li>Stone-ground whole wheat flour</li><li>Filtered water</li><li>Sea salt</li><li>Wild sourdough starter (flour, water)</li><li>Dried blueberries</li><li>Fresh lemon zest</li></ul>
+    <p class="dialog-allergen"><strong>Contains:</strong> Wheat (gluten). Made in a kitchen that also handles tree nuts and dairy.</p>
+  </dialog>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    // Flavor cards open a pop-up with the full ingredient list
+    document.querySelectorAll("[data-flavor]").forEach(btn => btn.addEventListener("click", () =>
+      document.getElementById("flavor-" + btn.dataset.flavor).showModal()));
+    document.querySelectorAll(".flavor-dialog").forEach(d => {
+      d.querySelector(".dialog-close").addEventListener("click", () => d.close());
+      d.addEventListener("click", e => { if (e.target === d) d.close(); }); // click outside to close
+    });
+  </script>
 </body>
 </html>

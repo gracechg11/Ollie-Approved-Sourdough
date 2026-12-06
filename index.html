@@ -53,9 +53,8 @@
           <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-mini" data-panel="mini">
             <div class="size-art"><img class="s" src="assets/bread-mock-loaf.webp" alt="" /></div>
             <div>
-              <span class="size-title">Single mini loaf</span>
-              <span class="size-sub">100g &middot; from $2.50</span>
-              <span class="chip">Subject to availability</span>
+              <span class="size-title">Mini loaf</span>
+              <span class="size-sub">100g &middot; from $3</span>
             </div>
           </button>
           <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-loaf" data-panel="loaf">
@@ -84,8 +83,8 @@
           <div class="mini-card">
             <div class="product-photo"><img src="assets/bread-mock-loaf.webp" alt="A mini sourdough loaf" /></div>
             <div>
-              <h3>Subject to availability</h3>
-              <p style="margin:0;color:var(--muted)">Single mini loaves are baked in small numbers alongside each week's orders, so flavors vary. Tell us your favorite and we'll confirm what's available.</p>
+              <h3>Mini loaf (100g)</h3>
+              <p style="margin:0;color:var(--muted)">A little taste of our sourdough. Choose your flavor and how many you'd like.</p>
               <div class="mini-controls">
                 <label class="sr-only" for="mini-pref">Preferred flavor</label>
                 <select id="mini-pref"></select>
@@ -157,10 +156,10 @@
     <section id="order" class="order-section" aria-labelledby="order-title">
       <div class="container form-wrap">
         <div class="form-intro">
-          <span class="eyebrow">Last step</span>
           <h2 id="order-title" class="lettered"><img src="assets/title-send-inquiry.webp" alt="Send your order inquiry!" width="1000" height="258" /></h2>
           <p>This is a request, not a final order. We'll reply within 24 hours to confirm availability, your total, and the pickup address.</p>
           <img src="assets/logo-mascot-orange.webp" alt="Ollie the dog hugging a loaf of bread" width="292" height="298" />
+          <hr class="intro-divider" />
           <a class="special-link" href="about.html">Wait, what makes our bread <span style="white-space:nowrap">special? <span aria-hidden="true">&rarr;</span></span></a>
         </div>
 
@@ -235,7 +234,7 @@
           <div class="info-card">
             <h3>Payment &amp; policies</h3>
             <ul>
-              <li>Pay at pickup: cash, Venmo, or Zelle.</li>
+              <li>Pay at pickup with Zelle, Cash App, or Venmo.</li>
               <li>Unclaimed orders are held until the end of the pickup window.</li>
               <li>Need to cancel? Let us know by Thursday noon.</li>
             </ul>
@@ -274,7 +273,7 @@
     const PRICES = {
       loaf: { pretzel: 8, classic: 8, "honey-walnut": 10, "blueberry-lemon": 10 },
       loafOrganic: 2,
-      mini: 2.5, miniFlavored: 1, miniOrganic: 0.5,   // "flavored" = honey walnut, blueberry lemon
+      mini: 3, miniFlavored: 1, miniOrganic: 0.5,   // "flavored" = honey walnut, blueberry lemon
       box: { 4: 10, 6: 14 }, boxOrganic: { 4: 2, 6: 3 }
     };
     const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
@@ -394,7 +393,7 @@
       const items = [];
       if (state.mini.qty) {
         const pref = state.mini.pref === "any" ? "any flavor" : nameOf(state.mini.pref);
-        items.push({ text: `${state.mini.qty} x Single mini loaf (${pref}, subject to availability)`, cost: state.mini.qty * miniPrice(state.mini.pref) });
+        items.push({ text: `${state.mini.qty} x Mini loaf (${pref})`, cost: state.mini.qty * miniPrice(state.mini.pref) });
       }
       PRODUCTS.forEach(p => {
         const q = state.loaf[p.id];

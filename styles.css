@@ -400,3 +400,42 @@ footer p { color: var(--olive); }
 #ing-title img { width: min(90vw, 540px); }
 #compare-title img { width: min(90vw, 480px); }
 .still-hungry { width: min(70vw, 260px); }
+
+/* ---------- About: smaller badge on phones ---------- */
+@media (max-width: 760px) { .about-hero img.hero-badge { width: 130px; } }
+
+/* ---------- About: ingredient cards show just icon + name on phones ---------- */
+@media (max-width: 760px) { .ing-graphic p { display: none; } .ing-graphic { padding: 1.2rem .8rem; } .ing-graphic svg { width: 72px; height: 72px; } }
+
+/* ---------- About: flavors on olive, cards open a pop-up ---------- */
+.flavors-section .allergen, .flavors-section .addin-card { color: var(--ink); }
+button.addin-card { font: inherit; color: inherit; text-align: left; border: 2px solid transparent; cursor: pointer; width: 100%; transition: transform .15s, border-color .15s; }
+button.addin-card:hover { transform: translateY(-2px); border-color: var(--orange); }
+.addin-card .see-all { display: block; margin-top: .35rem; font-size: .82rem; font-weight: 700; color: var(--orange-dark); }
+.flavor-dialog {
+  width: min(92vw, 440px); border: 0; border-radius: var(--radius); padding: 1.75rem 1.5rem 1.5rem;
+  background: var(--cream); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+.flavor-dialog::backdrop { background: rgba(43,50,16,.55); }
+.flavor-dialog img { width: 130px; margin: 0 auto .6rem; }
+.flavor-dialog h3 { text-align: center; font-size: 1.6rem; margin-bottom: .1rem; }
+.dialog-sub { text-align: center; color: var(--muted); font-size: .9rem; margin-bottom: .9rem; }
+.flavor-dialog ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+.flavor-dialog li { margin-bottom: .3rem; }
+.dialog-allergen { margin: 0; font-size: .9rem; background: #fff; border-left: 4px solid var(--red); border-radius: 8px; padding: .7rem .85rem; }
+.dialog-close {
+  position: absolute; top: .6rem; right: .7rem; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  border: 0; background: var(--sage); color: var(--olive); font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.dialog-close:hover { background: var(--orange); color: var(--cream); }
+
+/* ---------- Home: divider between Ollie and the "special" link ---------- */
+.intro-divider { border: 0; border-top: 2px dashed #d9cfb8; margin: 1.5rem 0 1.25rem; max-width: 360px; }
+@media (max-width: 860px) { .intro-divider { margin-top: .5rem; } }
+
+/* ---------- Home: compact loaf cards on phones ---------- */
+@media (max-width: 700px) {
+  .product-desc { display: none; }
+  .product-photo { width: 92px; margin-bottom: .5rem; }
+  .product-add { padding: 1rem .6rem .6rem; }
+}
