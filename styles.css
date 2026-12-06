@@ -325,6 +325,16 @@ footer p { margin: .2rem 0; }
 .about-hero img { width: min(55vw, 220px); margin: 0 auto 1rem; }
 .about-hero h1 { font-size: clamp(2.4rem, 6.5vw, 4rem); }
 .about-hero p { max-width: 54ch; margin-inline: auto; color: var(--muted); font-size: 1.1rem; }
+.story-section { background: var(--paper); }
+.garland { width: min(70%, 320px); margin: 0 auto 1rem; opacity: .9; }
+.story-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; max-width: 960px; margin: 0 auto 2.5rem; }
+.story-row:last-child { margin-bottom: 0; }
+.story-row img { width: 100%; max-width: 440px; margin-inline: auto; }
+.story-row.reverse img { order: 2; }
+.story-row p { font-size: 1.1rem; }
+.story-lead { font-family: var(--display); font-variation-settings: "SOFT" 100; font-weight: 700; font-size: clamp(1.35rem, 2.6vw, 1.7rem) !important; color: var(--orange); line-height: 1.25; }
+@media (max-width: 760px) { .story-row { grid-template-columns: 1fr; gap: 1.25rem; text-align: center; } .story-row.reverse img { order: 0; } .story-row img { max-width: 320px; } }
+.still-hungry { width: min(85vw, 420px); margin: 0 auto .5rem; }
 .story { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
 .story-photo { background: var(--lavender); border-radius: 50%; aspect-ratio: 1; display: grid; place-items: center; max-width: 380px; margin-inline: auto; width: 100%; }
 .story-photo img { width: 78%; filter: drop-shadow(0 10px 14px rgba(43,50,16,.25)); }
