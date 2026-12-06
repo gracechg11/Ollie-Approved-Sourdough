@@ -390,3 +390,11 @@ footer p { margin: .2rem 0; }
 .summary-total { margin: .5rem 0 0; font-weight: 700; color: #fff; font-size: 1.05rem; }
 .recap-total { margin: .5rem 0 0; font-weight: 700; }
 footer p { color: var(--cream); }
+
+/* ---------- Meet the real Ollie ---------- */
+.meet-ollie { display: grid; grid-template-columns: auto 1fr; gap: 2.5rem; align-items: center; max-width: 820px; margin: 3rem auto 0; }
+.ollie-arch { width: 280px; height: 330px; margin-top: 150px; border-radius: 999px 999px 24px 24px; background: var(--lavender); overflow: visible; display: flex; align-items: flex-end; justify-content: center; border: 3px solid var(--orange); }
+.ollie-arch img { width: 96%; height: auto; display: block; border-radius: 0 0 22px 22px; filter: drop-shadow(0 -2px 10px rgba(43,50,16,.15)); }
+.meet-ollie h3 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); }
+.meet-ollie p { font-size: 1.1rem; }
+@media (max-width: 760px) { .meet-ollie { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 1.25rem; } .ollie-arch { width: 240px; height: 280px; margin-top: 130px; } }
