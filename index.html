@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ollie Approved Sourdough | Organic Bakery</title>
+  <meta name="description" content="Ollie Approved Sourdough: small-batch organic sourdough. Pick a mini loaf, a 500g loaf, or a box of 4 or 6 mini loaves and send an order inquiry." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Stand-ins for the brand fonts (see the @font-face note below). -->
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Questrial&display=swap" rel="stylesheet" />
+  <style>
+    /*
+      Brand fonts: TAN Kindred (headings) and Glacial Indifference (body).
+      They are used if installed on the visitor's device; otherwise Fraunces
+      and Questrial stand in. To serve the real fonts, add the files to the
+      repo and point a url() at them in these rules.
+    */
+    @font-face { font-family: "TAN Kindred"; src: local("TAN Kindred"), local("TANKindred"); font-display: swap; }
+    @font-face { font-family: "Glacial Indifference"; src: local("Glacial Indifference"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Glacial Indifference"; src: local("Glacial Indifference Bold"); font-weight: 700; font-display: swap; }
+
+    :root {
+      --orange: #CE5724;
+      --orange-dark: #A9431A;
+      --red: #C44231;
+      --olive: #2B3210;
+      --slate: #516064;
+      --slate-dark: #3E4A4E;
+      --lavender: #EAD7E2;
+      --cream: #FAF8EF;
+      --paper: #F3EEE0;
+      --ink: #2B3210;
+      --muted: #5f6650;
+      --line: #E3DBC8;
+      --radius: 18px;
+      --max: 1120px;
+      --display: "TAN Kindred", "Fraunces", Georgia, serif;
+      --body: "Glacial Indifference", "Questrial", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+    body {
+      margin: 0; background: var(--cream); color: var(--ink);
+      font-family: var(--body); font-size: 1.0625rem; line-height: 1.6;
+    }
+    h1, h2, h3 { font-family: var(--display); font-variation-settings: "SOFT" 100; line-height: 1.15; margin: 0 0 .5em; color: var(--olive); }
+    h2 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); }
+    h3 { font-size: 1.2rem; }
+    p { margin: 0 0 1em; }
+    a { color: var(--orange-dark); }
+    img { max-width: 100%; height: auto; display: block; }
+    .container { width: min(100% - 2.5rem, var(--max)); margin-inline: auto; }
+    .eyebrow { font-size: .8rem; letter-spacing: .22em; text-transform: uppercase; color: var(--orange); font-weight: 700; margin-bottom: .6rem; display: block; }
+    :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+    .skip-link { position: absolute; left: -9999px; top: 0; background: var(--olive); color: var(--cream); padding: .6rem 1rem; z-index: 100; }
+    .skip-link:focus { left: 1rem; top: 1rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* ---------- Nav ---------- */
+    .site-nav { position: sticky; top: 0; z-index: 50; background: rgba(250,248,239,.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .site-nav .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .55rem; }
+    .nav-brand img { height: 44px; width: auto; }
+    .nav-links { display: flex; gap: 1.4rem; list-style: none; margin: 0; padding: 0; align-items: center; }
+    .nav-links a { color: var(--olive); text-decoration: none; font-weight: 700; font-size: .95rem; }
+    .nav-links a:hover { color: var(--orange); }
+    .nav-links .pill { background: var(--orange); color: var(--cream); padding: .45rem 1.1rem; border-radius: 999px; }
+    .nav-links .pill:hover { background: var(--orange-dark); color: var(--cream); }
+    @media (max-width: 640px) { .nav-links li:not(:last-child) { display: none; } }
+
+    /* ---------- Hero (bread background) ---------- */
+    .hero {
+      position: relative; isolation: isolate; overflow: hidden;
+      min-height: clamp(360px, 62vh, 620px);
+      display: grid; place-items: center; text-align: center;
+      padding: clamp(3rem, 8vw, 5rem) 1.25rem;
+      color: var(--cream);
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: -20px; z-index: -2;
+      background: url("assets/hero-loaves.jpg") center 40% / cover no-repeat;
+      filter: blur(2px) saturate(1.05);
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background:
+        radial-gradient(ellipse at center, rgba(43,50,16,.35) 0%, rgba(43,50,16,.72) 75%),
+        linear-gradient(180deg, rgba(43,50,16,.25), rgba(43,50,16,.55));
+    }
+    .hero-logo { width: min(88vw, 640px); height: auto; margin-inline: auto; filter: drop-shadow(0 4px 18px rgba(0,0,0,.35)); }
+    .hero p { font-size: clamp(1.05rem, 2.2vw, 1.25rem); max-width: 36ch; margin: 1.5rem auto 0; color: #f4efe2; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+      padding: .85rem 1.6rem; border-radius: 999px; border: 2px solid var(--orange);
+      background: var(--orange); color: var(--cream); transition: background .15s, transform .15s;
+    }
+    .btn:hover { background: var(--orange-dark); border-color: var(--orange-dark); color: var(--cream); }
+    .btn:active { transform: translateY(1px); }
+    .btn-outline { background: transparent; color: var(--orange-dark); }
+    .btn-outline:hover { color: var(--cream); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .hero .btn { margin-top: 1.8rem; }
+
+    /* ---------- Sections ---------- */
+    section { padding-block: clamp(3.5rem, 8vw, 5.5rem); scroll-margin-top: 64px; }
+    .section-head { text-align: center; max-width: 52ch; margin: 0 auto 2.25rem; }
+    .section-head p { color: var(--muted); }
+
+    /* ---------- How hungry are you? ---------- */
+    .size-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+    .size-btn {
+      position: relative; font: inherit; color: var(--olive); cursor: pointer; text-align: center;
+      background: #fff; border: 2px solid var(--line); border-radius: var(--radius);
+      padding: 1.4rem 1rem 1.25rem; display: flex; flex-direction: column; align-items: center; gap: .35rem;
+      transition: border-color .15s, box-shadow .15s, transform .15s, background .15s;
+    }
+    .size-btn:hover { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(43,50,16,.08); }
+    .size-btn[aria-expanded="true"] { border-color: var(--orange); background: #FFF6EE; box-shadow: 0 10px 24px rgba(206,87,36,.15); }
+    .size-btn[aria-expanded="true"]::after {
+      content: ""; position: absolute; bottom: -12px; left: 50%; width: 20px; height: 20px;
+      background: #FFF6EE; border-right: 2px solid var(--orange); border-bottom: 2px solid var(--orange);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .size-art { height: 92px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: .4rem; }
+    .size-art img { filter: drop-shadow(0 6px 8px rgba(43,50,16,.18)); }
+    .size-art .s { width: 54px; }
+    .size-art .m { width: 96px; }
+    .size-art .cluster { display: grid; grid-template-columns: repeat(3, 34px); gap: 2px; }
+    .size-art .cluster img { width: 34px; }
+    .size-title { font-family: var(--display); font-variation-settings: "SOFT" 100; font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
+    .size-sub { font-size: .9rem; color: var(--muted); }
+    .chip { display: inline-block; margin-top: .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 999px; background: var(--lavender); color: var(--olive); }
+
+    @media (max-width: 700px) {
+      .size-options { grid-template-columns: 1fr; gap: .75rem; }
+      .size-btn { flex-direction: row; text-align: left; padding: 1rem 1.1rem; gap: 1rem; }
+      .size-btn > div:last-child { display: flex; flex-direction: column; align-items: flex-start; }
+      .size-art { height: auto; width: 84px; margin: 0; align-items: center; flex: none; }
+      .size-art .m { width: 76px; }
+      .size-art .cluster { grid-template-columns: repeat(3, 26px); }
+      .size-art .cluster img { width: 26px; }
+      .size-btn[aria-expanded="true"]::after { display: none; }
+    }
+
+    /* Expanding menu panel */
+    .menu-panel {
+      margin-top: 1.6rem; background: #FFF6EE; border: 2px solid var(--orange); border-radius: calc(var(--radius) + 4px);
+      padding: clamp(1.25rem, 3vw, 2rem); animation: open .25s ease-out;
+    }
+    .menu-panel[hidden] { display: none; }
+    @keyframes open { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; margin-bottom: 1.3rem; }
+    .panel-head h3 { font-size: 1.5rem; margin: 0; }
+    .panel-head p { margin: 0; color: var(--muted); }
+    .box-picker { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .box-picker label { font-weight: 700; }
+    select, input[type="text"], input[type="email"], input[type="tel"], textarea {
+      font: inherit; color: var(--ink); background: #fff; border: 1.5px solid #d9cfb8; border-radius: 12px; padding: .65rem .85rem;
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(206,87,36,.2); }
+    .progress { font-weight: 700; color: var(--olive); }
+    .progress-bar { width: 160px; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+    .progress-bar span { display: block; height: 100%; width: 0; background: var(--orange); transition: width .2s; }
+    .progress-wrap { display: flex; align-items: center; gap: .7rem; }
+
+    /* Product cards */
+    .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    @media (max-width: 900px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+    .product {
+      position: relative; background: #fff; border: 2px solid var(--line); border-radius: var(--radius);
+      display: flex; flex-direction: column; transition: border-color .15s, box-shadow .15s;
+    }
+    .product.selected { border-color: var(--orange); box-shadow: 0 8px 20px rgba(206,87,36,.14); }
+    .product-add {
+      font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: center;
+      padding: 1.2rem .9rem .8rem; display: flex; flex-direction: column; align-items: center; flex: 1; border-radius: var(--radius);
+    }
+    .product-add:disabled { cursor: not-allowed; }
+    .product-photo {
+      width: min(100%, 150px); aspect-ratio: 1; border-radius: 50%; background: var(--paper);
+      display: grid; place-items: center; margin-bottom: .8rem; transition: transform .2s;
+    }
+    .product-add:not(:disabled):hover .product-photo { transform: scale(1.05) rotate(-3deg); }
+    .product-photo img { width: 84%; filter: drop-shadow(0 6px 8px rgba(43,50,16,.22)); }
+    .product-name { font-family: var(--display); font-variation-settings: "SOFT" 100; font-weight: 700; font-size: 1.15rem; color: var(--olive); line-height: 1.2; }
+    .product-desc { font-size: .88rem; color: var(--muted); margin-top: .3rem; }
+    .product-cta { margin-top: .6rem; font-size: .82rem; font-weight: 700; color: var(--orange-dark); letter-spacing: .04em; }
+    .product.selected .product-cta { visibility: hidden; }
+    .qty-badge {
+      position: absolute; top: .6rem; right: .6rem; min-width: 2.4rem; height: 2.4rem; padding: 0 .5rem;
+      border-radius: 999px; background: var(--orange); color: var(--cream); font-weight: 700;
+      display: grid; place-items: center; transform: scale(0); transition: transform .2s cubic-bezier(.3,1.6,.6,1);
+      pointer-events: none;
+    }
+    .product.selected .qty-badge { transform: scale(1); }
+    .stepper { display: none; align-items: center; justify-content: center; gap: .4rem; padding: 0 .9rem 1rem; }
+    .product.selected .stepper { display: flex; }
+    .stepper button {
+      width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 2px solid var(--orange); background: #fff; color: var(--orange-dark);
+      font: inherit; font-weight: 700; font-size: 1.1rem; line-height: 1; cursor: pointer;
+    }
+    .stepper button:hover:not(:disabled) { background: var(--orange); color: var(--cream); }
+    .stepper button:disabled { opacity: .35; cursor: not-allowed; }
+    .stepper output { min-width: 2rem; text-align: center; font-weight: 700; }
+
+    /* Mini loaf panel */
+    .mini-card { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; background: #fff; border: 2px dashed var(--orange); border-radius: var(--radius); padding: 1.5rem; }
+    .mini-card .product-photo { width: 130px; margin: 0; }
+    .mini-card h3 { font-size: 1.5rem; margin-bottom: .3rem; }
+    .mini-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .8rem; }
+    .mini-controls .stepper { display: flex; padding: 0; }
+    @media (max-width: 560px) { .mini-card { grid-template-columns: 1fr; text-align: center; justify-items: center; } .mini-controls { justify-content: center; } }
+
+    /* Order summary bar */
+    .summary {
+      margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      background: var(--olive); color: var(--cream); border-radius: var(--radius); padding: 1.1rem 1.4rem;
+    }
+    .summary strong { color: #fff; }
+    .summary ul { list-style: none; margin: .2rem 0 0; padding: 0; font-size: .95rem; color: #e3e0cf; }
+    .summary .empty { color: #c9c7b4; }
+
+    /* ---------- Pickup / ingredients ---------- */
+    .slate { background: var(--slate); color: var(--cream); }
+    .slate h2, .slate h3 { color: var(--cream); }
+    .slate .section-head p { color: #dfe4e2; }
+    .slate .eyebrow { color: #F4B48F; }
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+    @media (max-width: 860px) { .info-grid { grid-template-columns: 1fr; } }
+    .info-card { background: var(--slate-dark); border-radius: var(--radius); padding: 1.5rem; }
+    .info-card ul { margin: 0; padding-left: 1.1rem; }
+    .info-card li { margin-bottom: .35rem; }
+    .schedule { width: 100%; border-collapse: collapse; }
+    .schedule th, .schedule td { text-align: left; padding: .45rem 0; border-bottom: 1px dashed rgba(250,248,239,.25); }
+    .schedule tr:last-child > * { border-bottom: 0; }
+    .schedule th { font-weight: 700; padding-right: 1rem; }
+
+    .ing-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 800px) { .ing-wrap { grid-template-columns: 1fr; } }
+    .base-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; counter-reset: ing; }
+    .base-list li { counter-increment: ing; display: flex; gap: 1rem; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; }
+    .base-list li::before {
+      content: counter(ing); flex: none; width: 2rem; height: 2rem; border-radius: 50%;
+      background: var(--orange); color: var(--cream); font-weight: 700; display: grid; place-items: center;
+    }
+    .base-list strong { display: block; }
+    .base-list span { color: var(--muted); font-size: .94rem; }
+    .addins { background: var(--lavender); border-radius: var(--radius); padding: 1.5rem; }
+    .addins dl { margin: 0; }
+    .addins dt { font-weight: 700; margin-top: .85rem; }
+    .addins dt:first-child { margin-top: 0; }
+    .addins dd { margin: .1rem 0 0; color: #4b4f3f; font-size: .96rem; }
+    .allergen { margin-top: 1.2rem; background: #fff; border-left: 4px solid var(--red); border-radius: 10px; padding: .85rem 1rem; font-size: .93rem; }
+
+    /* ---------- Inquiry form ---------- */
+    .order-section { background: var(--paper); }
+    .form-wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2.5rem; align-items: start; }
+    @media (max-width: 860px) { .form-wrap { grid-template-columns: 1fr; } }
+    .form-intro img { width: 200px; margin-top: 1rem; }
+    form.inquiry { background: #fff; border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2rem); border: 1.5px solid var(--line); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 1.05rem; display: flex; flex-direction: column; }
+    .field label { font-weight: 700; margin-bottom: .3rem; font-size: .95rem; }
+    .hint { font-weight: 400; color: var(--muted); font-size: .85rem; }
+    .req { color: var(--red); }
+    textarea { min-height: 100px; resize: vertical; }
+    .order-recap { background: var(--cream); border: 1.5px dashed #d9cfb8; border-radius: 12px; padding: .9rem 1rem; margin-bottom: 1.1rem; font-size: .95rem; }
+    .order-recap ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+    .order-recap a { font-weight: 700; }
+    .error-msg { display: none; color: var(--red); font-size: .87rem; margin-top: .3rem; }
+    .invalid .error-msg { display: block; }
+    .invalid input, .invalid select { border-color: var(--red); }
+    .order-recap.invalid { border-color: var(--red); }
+    .form-status { display: none; margin-top: 1rem; padding: .9rem 1rem; border-radius: 12px; }
+    .form-status.success { display: block; background: #eef2e4; color: var(--olive); border: 1px solid #c9d3ad; }
+    .form-status.fail { display: block; background: #fbe9e5; color: #8f2d20; border: 1px solid #ecbcb2; }
+
+    /* ---------- Footer ---------- */
+    footer { background: var(--olive); color: #dcd9c6; padding-block: 2.5rem; text-align: center; font-size: .92rem; }
+    footer img { width: 150px; margin: 0 auto 1rem; }
+    footer p { margin: .2rem 0; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <nav class="site-nav" aria-label="Main">
+    <div class="container">
+      <a class="nav-brand" href="#top" aria-label="Ollie Approved Sourdough, back to top">
+        <img src="assets/logo-wordmark-orange.webp" alt="" width="900" height="306" />
+      </a>
+      <ul class="nav-links">
+        <li><a href="#hungry">Menu</a></li>
+        <li><a href="#pickup">Pickup</a></li>
+        <li><a href="#ingredients">Ingredients</a></li>
+        <li><a class="pill" href="#order">Order</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- Hero with bread background -->
+    <header class="hero" id="top">
+      <div>
+        <h1 class="sr-only">Ollie Approved Sourdough, organic bakery</h1>
+        <img class="hero-logo" src="assets/logo-wordmark-cream.webp" alt="" width="900" height="306" />
+        <p>Small-batch organic sourdough, slow fermented and taste-tested by Ollie.</p>
+        <a class="btn" href="#hungry">Start your order</a>
+      </div>
+    </header>
+
+    <!-- How hungry are you? -->
+    <section id="hungry" aria-labelledby="hungry-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" id="week-label">This week's bake</span>
+          <h2 id="hungry-title">How hungry are you?</h2>
+          <p>Pick a size to open the menu.</p>
+        </div>
+
+        <div class="size-options">
+          <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-mini" data-panel="mini">
+            <div class="size-art"><img class="s" src="assets/bread-mock-loaf.webp" alt="" /></div>
+            <div>
+              <span class="size-title">Single mini loaf</span>
+              <span class="chip">Subject to availability</span>
+            </div>
+          </button>
+          <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-loaf" data-panel="loaf">
+            <div class="size-art"><img class="m" src="assets/bread-mock-loaf.webp" alt="" /></div>
+            <div>
+              <span class="size-title">Loaf</span>
+              <span class="size-sub">500g</span>
+            </div>
+          </button>
+          <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-box" data-panel="box">
+            <div class="size-art">
+              <div class="cluster">
+                <img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" />
+                <img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" />
+              </div>
+            </div>
+            <div>
+              <span class="size-title">Package</span>
+              <span class="size-sub">4 or 6 mini loaves</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Panel: single mini loaf -->
+        <div class="menu-panel" id="panel-mini" hidden>
+          <div class="mini-card">
+            <div class="product-photo"><img src="assets/bread-mock-loaf.webp" alt="A mini sourdough loaf" /></div>
+            <div>
+              <h3>Subject to availability</h3>
+              <p style="margin:0;color:var(--muted)">Single mini loaves are baked in small numbers alongside each week's orders, so flavors vary. Tell us your favorite and we'll confirm what's available.</p>
+              <div class="mini-controls">
+                <label class="sr-only" for="mini-pref">Preferred flavor</label>
+                <select id="mini-pref"></select>
+                <div class="stepper" aria-label="Number of mini loaves">
+                  <button type="button" data-mini="-1" aria-label="Remove one mini loaf">&minus;</button>
+                  <output id="mini-qty" aria-live="polite">0</output>
+                  <button type="button" data-mini="1" aria-label="Add one mini loaf">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: 500g loaf -->
+        <div class="menu-panel" id="panel-loaf" hidden>
+          <div class="panel-head">
+            <h3>Loaves (500g)</h3>
+            <p>Tap a loaf to add it. Tap again or use + / &minus; to change the amount.</p>
+          </div>
+          <div class="product-grid" data-group="loaf"></div>
+        </div>
+
+        <!-- Panel: package -->
+        <div class="menu-panel" id="panel-box" hidden>
+          <div class="panel-head">
+            <div class="box-picker">
+              <label for="box-size">Package size</label>
+              <select id="box-size">
+                <option value="4">Box of 4 mini loaves</option>
+                <option value="6">Box of 6 mini loaves</option>
+              </select>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-bar" aria-hidden="true"><span id="box-bar"></span></div>
+              <span class="progress" id="box-progress" aria-live="polite">0 of 4 chosen</span>
+            </div>
+          </div>
+          <div class="product-grid" data-group="box"></div>
+        </div>
+
+        <div class="summary" aria-live="polite">
+          <div>
+            <strong>Your order</strong>
+            <ul id="summary-list"><li class="empty">Nothing yet. Pick a size above to start.</li></ul>
+          </div>
+          <a class="btn" href="#order" id="to-form">Continue to pickup details</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pickup -->
+    <section id="pickup" class="slate" aria-labelledby="pickup-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Fresh every weekend</span>
+          <h2 id="pickup-title">Pickup Details</h2>
+          <p>All orders are pickup only for now. Bring a tote if you have one; loaves come wrapped in paper.</p>
+        </div>
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>When</h3>
+            <table class="schedule">
+              <tbody>
+                <tr><th scope="row">Friday</th><td>4:00 – 7:00 pm</td></tr>
+                <tr><th scope="row">Saturday</th><td>9:00 am – 12:00 pm</td></tr>
+                <tr><th scope="row">Order by</th><td>Wednesday, 8:00 pm</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="info-card">
+            <h3>Where</h3>
+            <p>Front-porch pickup at the bakery. The exact address is sent with your order confirmation.</p>
+            <p style="margin:0">Look for the bread shelf by the door; your name will be on the bag.</p>
+          </div>
+          <div class="info-card">
+            <h3>Payment &amp; policies</h3>
+            <ul>
+              <li>Pay at pickup: cash, Venmo, or Zelle.</li>
+              <li>Unclaimed orders are held until the end of the pickup window.</li>
+              <li>Need to cancel? Let us know by Thursday noon.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ingredients -->
+    <section id="ingredients" aria-labelledby="ing-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Organic &middot; No shortcuts</span>
+          <h2 id="ing-title">What Goes In</h2>
+          <p>Every loaf starts with the same four ingredients and a long, slow fermentation. No commercial yeast, preservatives, or dough conditioners.</p>
+        </div>
+        <div class="ing-wrap">
+          <ol class="base-list">
+            <li><div><strong>Organic flour</strong><span>Unbleached bread flour with a little stone-ground whole wheat.</span></div></li>
+            <li><div><strong>Filtered water</strong><span>For a moist, open crumb and a blistered crust.</span></div></li>
+            <li><div><strong>Sea salt</strong><span>Unrefined, for flavor and a stronger dough.</span></div></li>
+            <li><div><strong>Wild sourdough starter</strong><span>Our house culture of flour and water, fed daily. It does all the rising.</span></div></li>
+          </ol>
+          <div class="addins">
+            <h3>Flavor add-ins</h3>
+            <dl id="addin-list"></dl>
+            <div class="allergen" role="note"><strong>Allergens:</strong> every bake contains <strong>wheat (gluten)</strong>. Our kitchen also handles tree nuts and dairy, so cross-contact is possible. Please mention allergies in your inquiry.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Order inquiry -->
+    <section id="order" class="order-section" aria-labelledby="order-title">
+      <div class="container form-wrap">
+        <div class="form-intro">
+          <span class="eyebrow">Almost done</span>
+          <h2 id="order-title">Send your order inquiry</h2>
+          <p>This is a request, not a final order. We'll reply within 24 hours to confirm availability, your total, and the pickup address.</p>
+          <img src="assets/logo-mascot-orange.webp" alt="Ollie the dog hugging a loaf of bread" width="292" height="298" />
+        </div>
+
+        <form class="inquiry" id="inquiry" novalidate>
+          <div class="order-recap" id="recap">
+            <strong>Your order</strong>
+            <div id="recap-body"></div>
+            <p class="error-msg">Add at least one item from the menu above.</p>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="f-name" autocomplete="name" required />
+              <p class="error-msg" id="f-name-err">Please enter your name.</p>
+            </div>
+            <div class="field">
+              <label for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
+              <input type="email" id="f-email" autocomplete="email" required />
+              <p class="error-msg" id="f-email-err">Please enter a valid email address.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="f-phone">Phone <span class="hint">(optional)</span></label>
+              <input type="tel" id="f-phone" autocomplete="tel" />
+            </div>
+            <div class="field">
+              <label for="f-pickup">Pickup day <span class="req" aria-hidden="true">*</span></label>
+              <select id="f-pickup" required>
+                <option value="">Select a day</option>
+                <option>Friday, 4:00 – 7:00 pm</option>
+                <option>Saturday, 9:00 am – 12:00 pm</option>
+              </select>
+              <p class="error-msg" id="f-pickup-err">Please choose a pickup day.</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-notes">Notes, allergies, or special requests <span class="hint">(optional)</span></label>
+            <textarea id="f-notes" placeholder="e.g. sliced please, nut allergy in household"></textarea>
+          </div>
+          <button type="submit" class="btn">Send inquiry</button>
+          <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <img src="assets/logo-badge-cream.webp" alt="Ollie Approved Sourdough, organic bakery, est. 2026" width="600" height="711" />
+    <p>Pickup Fridays &amp; Saturdays &middot; Order by Wednesday 8 pm</p>
+    <p>&copy; <span id="year"></span> Ollie Approved Sourdough</p>
+  </footer>
+
+  <script>
+    // ---- Configuration -----------------------------------------------------
+    // Inquiries open the visitor's email app addressed to this inbox.
+    const ORDER_EMAIL = "orders@example.com"; // TODO: replace with the bakery's email
+
+    // The menu. Swap `photo` for each loaf's own picture as new photos come in.
+    const PRODUCTS = [
+      { id: "pretzel", name: "Pretzel Bun", photo: "assets/bread-pretzel-bun.webp",
+        desc: "Deep mahogany crust, soft chewy middle, flaky salt.", addins: "Food-grade lye bath, pretzel salt" },
+      { id: "classic", name: "Classic Loaf", photo: "assets/bread-mock-loaf.webp",
+        desc: "Our everyday sourdough: crackly crust, tangy open crumb.", addins: "Just the four base ingredients" },
+      { id: "honey-walnut", name: "Honey Walnut", photo: "assets/bread-mock-loaf.webp",
+        desc: "Toasted walnuts and a drizzle of local honey.", addins: "Honey, toasted walnuts (tree nuts)" },
+      { id: "blueberry-lemon", name: "Blueberry Lemon", photo: "assets/bread-mock-loaf.webp",
+        desc: "Bright lemon zest with sweet dried blueberries.", addins: "Dried blueberries, fresh lemon zest" }
+    ];
+    const LOAF_MAX = 6;
+
+    // ---- State ---------------------------------------------------------------
+    const state = {
+      mini: { qty: 0, pref: "any" },
+      loaf: Object.fromEntries(PRODUCTS.map(p => [p.id, 0])),
+      box:  { size: 4, items: Object.fromEntries(PRODUCTS.map(p => [p.id, 0])) }
+    };
+    const boxCount = () => Object.values(state.box.items).reduce((a, b) => a + b, 0);
+    const nameOf = id => PRODUCTS.find(p => p.id === id).name;
+
+    // ---- Week label & year ---------------------------------------------------
+    (function () {
+      const now = new Date(), monday = new Date(now);
+      monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+      document.getElementById("week-label").textContent =
+        "Week of " + monday.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+      document.getElementById("year").textContent = now.getFullYear();
+    })();
+
+    // ---- Size buttons open one menu panel at a time --------------------------
+    const sizeBtns = document.querySelectorAll(".size-btn");
+    sizeBtns.forEach(btn => btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      sizeBtns.forEach(b => {
+        b.setAttribute("aria-expanded", "false");
+        document.getElementById(b.getAttribute("aria-controls")).hidden = true;
+      });
+      if (open) {
+        btn.setAttribute("aria-expanded", "true");
+        const panel = document.getElementById(btn.getAttribute("aria-controls"));
+        panel.hidden = false;
+        if (window.innerWidth < 700) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }));
+
+    // ---- Build product cards -------------------------------------------------
+    function buildGrid(group) {
+      const grid = document.querySelector(`.product-grid[data-group="${group}"]`);
+      PRODUCTS.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "product";
+        card.dataset.id = p.id;
+        card.innerHTML = `
+          <span class="qty-badge" aria-hidden="true">x0</span>
+          <button type="button" class="product-add">
+            <span class="product-photo"><img src="${p.photo}" alt="" loading="lazy" /></span>
+            <span class="product-name"></span>
+            <span class="product-desc"></span>
+            <span class="product-cta">+ Add</span>
+          </button>
+          <div class="stepper">
+            <button type="button" data-step="-1">&minus;</button>
+            <output aria-live="polite">0</output>
+            <button type="button" data-step="1">+</button>
+          </div>`;
+        card.querySelector(".product-name").textContent = p.name;
+        card.querySelector(".product-desc").textContent = p.desc;
+        card.querySelector(".product-add").addEventListener("click", () => change(group, p.id, 1));
+        card.querySelectorAll("[data-step]").forEach(b =>
+          b.addEventListener("click", () => change(group, p.id, +b.dataset.step)));
+        grid.append(card);
+      });
+    }
+    buildGrid("loaf");
+    buildGrid("box");
+
+    function change(group, id, delta) {
+      if (group === "loaf") {
+        state.loaf[id] = Math.min(LOAF_MAX, Math.max(0, state.loaf[id] + delta));
+      } else {
+        if (delta > 0 && boxCount() >= state.box.size) return;
+        state.box.items[id] = Math.max(0, state.box.items[id] + delta);
+      }
+      render();
+    }
+
+    // Mini loaf controls
+    const miniPref = document.getElementById("mini-pref");
+    miniPref.innerHTML = `<option value="any">Any flavor</option>` +
+      PRODUCTS.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+    miniPref.addEventListener("change", () => { state.mini.pref = miniPref.value; render(); });
+    document.querySelectorAll("[data-mini]").forEach(b => b.addEventListener("click", () => {
+      state.mini.qty = Math.min(LOAF_MAX, Math.max(0, state.mini.qty + +b.dataset.mini));
+      render();
+    }));
+
+    // Box size
+    const boxSize = document.getElementById("box-size");
+    boxSize.addEventListener("change", () => {
+      state.box.size = +boxSize.value;
+      // Trim picks if the box got smaller
+      let over = boxCount() - state.box.size;
+      for (const p of [...PRODUCTS].reverse()) {
+        while (over > 0 && state.box.items[p.id] > 0) { state.box.items[p.id]--; over--; }
+      }
+      render();
+    });
+
+    // Ingredient add-ins list
+    document.getElementById("addin-list").innerHTML = PRODUCTS
+      .map(p => `<dt>${p.name}</dt><dd>${p.addins}</dd>`).join("");
+
+    // ---- Render --------------------------------------------------------------
+    function orderLines() {
+      const lines = [];
+      if (state.mini.qty) {
+        const pref = state.mini.pref === "any" ? "any flavor" : nameOf(state.mini.pref);
+        lines.push(`${state.mini.qty} x Single mini loaf (${pref}, subject to availability)`);
+      }
+      PRODUCTS.forEach(p => { if (state.loaf[p.id]) lines.push(`${state.loaf[p.id]} x ${p.name} loaf (500g)`); });
+      const n = boxCount();
+      if (n) {
+        const picks = PRODUCTS.filter(p => state.box.items[p.id]).map(p => `${state.box.items[p.id]} ${p.name}`).join(", ");
+        lines.push(`1 x Box of ${state.box.size} mini loaves: ${picks}` + (n < state.box.size ? ` (${state.box.size - n} still to choose)` : ""));
+      }
+      return lines;
+    }
+
+    function render() {
+      ["loaf", "box"].forEach(group => {
+        const full = group === "box" && boxCount() >= state.box.size;
+        document.querySelectorAll(`.product-grid[data-group="${group}"] .product`).forEach(card => {
+          const id = card.dataset.id;
+          const q = group === "loaf" ? state.loaf[id] : state.box.items[id];
+          const name = nameOf(id);
+          card.classList.toggle("selected", q > 0);
+          card.querySelector(".qty-badge").textContent = "x" + q;
+          card.querySelector(".stepper output").textContent = q;
+          const add = card.querySelector(".product-add");
+          const atMax = group === "loaf" ? q >= LOAF_MAX : full;
+          add.disabled = atMax;
+          add.setAttribute("aria-label", `Add ${name}` + (q ? `, ${q} selected` : ""));
+          const [minus, plus] = card.querySelectorAll("[data-step]");
+          minus.disabled = q === 0; plus.disabled = atMax;
+          minus.setAttribute("aria-label", `Remove one ${name}`);
+          plus.setAttribute("aria-label", `Add one ${name}`);
+        });
+      });
+
+      const n = boxCount();
+      document.getElementById("box-progress").textContent =
+        n >= state.box.size ? `Box full: ${n} of ${state.box.size}` : `${n} of ${state.box.size} chosen`;
+      document.getElementById("box-bar").style.width = (n / state.box.size * 100) + "%";
+
+      document.getElementById("mini-qty").textContent = state.mini.qty;
+      const [mMinus, mPlus] = document.querySelectorAll("[data-mini]");
+      mMinus.disabled = state.mini.qty === 0; mPlus.disabled = state.mini.qty >= LOAF_MAX;
+
+      const lines = orderLines();
+      const html = lines.length
+        ? lines.map(l => `<li>${l.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</li>`).join("")
+        : "";
+      document.getElementById("summary-list").innerHTML =
+        html || `<li class="empty">Nothing yet. Pick a size above to start.</li>`;
+      document.getElementById("recap-body").innerHTML = html
+        ? `<ul>${html}</ul>`
+        : `<p style="margin:.3rem 0 0">Nothing selected yet. <a href="#hungry">Choose from the menu</a>.</p>`;
+      if (lines.length) document.getElementById("recap").classList.remove("invalid");
+    }
+    render();
+
+    // ---- Inquiry form --------------------------------------------------------
+    const form = document.getElementById("inquiry");
+    const statusBox = document.getElementById("form-status");
+    const $ = id => document.getElementById(id);
+
+    function mark(el, bad) {
+      const wrap = el.closest(".field") || el;
+      wrap.classList.toggle("invalid", bad);
+      if (el.matches("input, select")) {
+        el.setAttribute("aria-invalid", String(bad));
+        if (bad) el.setAttribute("aria-describedby", el.id + "-err"); else el.removeAttribute("aria-describedby");
+      }
+    }
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      statusBox.className = "form-status"; statusBox.textContent = "";
+      const name = $("f-name").value.trim(), email = $("f-email").value.trim();
+      const pickup = $("f-pickup").value, phone = $("f-phone").value.trim(), notes = $("f-notes").value.trim();
+      const lines = orderLines();
+      const boxIncomplete = boxCount() > 0 && boxCount() < state.box.size;
+
+      const checks = [
+        [$("recap"), lines.length === 0],
+        [$("f-name"), !name],
+        [$("f-email"), !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)],
+        [$("f-pickup"), !pickup]
+      ];
+      let first = null;
+      checks.forEach(([el, bad]) => { mark(el, bad); if (bad && !first) first = el; });
+      if (first || boxIncomplete) {
+        statusBox.className = "form-status fail";
+        statusBox.textContent = boxIncomplete && !first
+          ? `Your box of ${state.box.size} has ${boxCount()} mini loaves. Choose ${state.box.size - boxCount()} more, or switch to a smaller box.`
+          : "Please fix the highlighted fields and try again.";
+        if (first && first.focus && first.id !== "recap") first.focus();
+        else if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      const body = [
+        "Hi Ollie Approved Sourdough,", "", "I'd like to place an order inquiry:", "",
+        ...lines.map(l => "- " + l), "",
+        `Pickup: ${pickup}`, "", `Name: ${name}`, `Email: ${email}`,
+        phone ? `Phone: ${phone}` : null,
+        notes ? `\nNotes: ${notes}` : null
+      ].filter(l => l !== null).join("\n");
+      const subject = `Order inquiry from ${name} (${pickup.split(",")[0]} pickup)`;
+      window.location.href = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      statusBox.className = "form-status success";
+      statusBox.textContent = `Thanks, ${name}! Your email app should open with your inquiry ready to send. If it didn't, email us at ${ORDER_EMAIL}.`;
+    });
+
+    form.addEventListener("input", e => {
+      const wrap = e.target.closest(".field");
+      if (wrap && wrap.classList.contains("invalid")) mark(e.target, false);
+    });
+  </script>
+</body>
+</html>
