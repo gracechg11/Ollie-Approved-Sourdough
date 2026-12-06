@@ -387,13 +387,15 @@ footer p { margin: .2rem 0; }
 footer p { color: var(--olive); }
 
 /* ---------- About page: star garland border ---------- */
-.story-section { padding-block: 1.75rem; }
-.garland-strip { height: 52px; background: url("assets/stars-garland.webp") repeat-x center / auto 100%; margin-bottom: 2.5rem; }
-.garland-strip.bottom { margin: 3rem 0 0; }
-@media (max-width: 760px) { .garland-strip { height: 38px; } }
+/* The darker ivory follows the curve of the stars, so the garland is the edge. */
+.story-section { padding-block: 1rem 1.5rem; }
+.garland-border { height: 80px; background: var(--cream) repeat-x center / auto 100%; }
+.garland-border.top { background-image: url("assets/garland-border-top.webp"); margin-bottom: -1px; }
+.garland-border.bottom { background-image: url("assets/garland-border-bottom.webp"); margin-top: -1px; }
+@media (max-width: 760px) { .garland-border { height: 58px; } }
 
 /* ---------- About page: hand-lettered headings ---------- */
-.about-hero h1.lettered img { width: min(90vw, 600px); }
+.about-hero h1.lettered img { width: min(92vw, 820px); }
 #story-title img { width: min(78vw, 360px); }
 #ing-title img { width: min(90vw, 540px); }
 #compare-title img { width: min(90vw, 480px); }
