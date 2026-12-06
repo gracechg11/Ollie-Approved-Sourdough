@@ -439,3 +439,15 @@ button.addin-card:hover { transform: translateY(-2px); border-color: var(--orang
   .product-photo { width: 92px; margin-bottom: .5rem; }
   .product-add { padding: 1rem .6rem .6rem; }
 }
+
+/* ---------- About: intro on a faint repeating logo pattern ---------- */
+.about-hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(3.5rem, 9vw, 6rem); }
+.about-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: url("assets/logo-pattern.webp") center top / 520px auto repeat; opacity: .1;
+}
+@media (max-width: 760px) { .about-hero::before { background-size: 300px auto; } }
+
+/* ---------- About: square photo ---------- */
+.photo-square-section { padding-block: clamp(2.5rem, 6vw, 4rem) 0; }
+.photo-square { width: min(100%, 460px); aspect-ratio: 1; object-fit: cover; margin: 0 auto; border-radius: var(--radius); box-shadow: 0 14px 30px rgba(43,50,16,.18); }

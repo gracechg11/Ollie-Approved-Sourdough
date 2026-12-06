@@ -32,7 +32,6 @@
     <!-- Intro -->
     <header class="about-hero">
       <div class="container">
-        <img class="hero-badge" src="assets/logo-badge-olive.webp" alt="Ollie Approved Sourdough badge, est. 2026" width="600" height="711" />
         <span class="eyebrow">About us</span>
         <h1 class="lettered"><img src="assets/title-what-makes.webp" alt="What makes our bread special?" width="1400" height="96" /></h1>
         <p>A recipe learned from friends abroad, four simple ingredients, and one very serious taste-tester.</p>
@@ -72,7 +71,7 @@
         <div class="section-head">
           <span class="eyebrow">What's in it</span>
           <h2 id="ing-title" class="lettered"><img src="assets/title-four-ingredients.webp" alt="Just four ingredients" width="1200" height="117" /></h2>
-          <p>Every loaf starts with the same short list. Flavored loaves add one or two extras, listed further down.</p>
+          <p>Every loaf starts with the same short list. Flavored loaves add one or two extras, listed below.</p>
         </div>
 
         <ul class="ing-graphics">
@@ -90,7 +89,6 @@
               <path d="M48 72c9-2 14-8 14-15-8 1-14 7-14 15z" fill="#FAF8EF"/>
             </svg>
             <h3>Flour</h3>
-            <p>Unbleached bread flour with a little stone-ground whole wheat. Certified organic if you choose the organic option.</p>
           </li>
           <li class="ing-graphic">
             <svg viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke="#CE5724" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -100,7 +98,6 @@
               <path d="M20 80c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0" stroke-width="2.5"/>
             </svg>
             <h3>Water</h3>
-            <p>Filtered, and plenty of it, for a moist, open crumb and a blistered crust.</p>
           </li>
           <li class="ing-graphic">
             <svg viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke="#CE5724" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -112,7 +109,6 @@
               <circle cx="30" cy="30" r="1.8" fill="#CE5724"/><circle cx="74" cy="56" r="1.8" fill="#CE5724"/><circle cx="38" cy="74" r="1.8" fill="#CE5724"/>
             </svg>
             <h3>Sea salt</h3>
-            <p>Unrefined, for flavor and a stronger, springier dough.</p>
           </li>
           <li class="ing-graphic">
             <svg viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke="#CE5724" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -124,13 +120,29 @@
               <circle cx="42" cy="58" r="2.5"/><circle cx="54" cy="64" r="3"/><circle cx="48" cy="70" r="2"/><circle cx="57" cy="54" r="2"/>
             </svg>
             <h3>Wild starter</h3>
-            <p>Our house culture of flour and water, fed daily. It does all the rising, so there's no commercial yeast.</p>
           </li>
         </ul>
 
         <div class="not-in" aria-label="Never in our bread">
           <span>Commercial yeast</span><span>Preservatives</span><span>Dough conditioners</span><span>Added sugar</span>
         </div>
+      </div>
+    </section>
+
+    <!-- Add-ins & allergens -->
+    <section class="slate flavors-section" aria-labelledby="addins-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Flavors</span>
+          <h2 id="addins-title">What's in each flavor</h2>
+        </div>
+        <div class="addins-grid">
+          <button type="button" class="addin-card" data-flavor="pretzel" aria-haspopup="dialog"><img src="assets/bread-pretzel-bun.webp" alt="" /><div><strong>Pretzel Bun</strong><span>Dipped in a food-grade lye bath and topped with pretzel salt</span><span class="see-all">See all ingredients &rarr;</span></div></button>
+          <button type="button" class="addin-card" data-flavor="classic" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Classic Loaf</strong><span>Just the four base ingredients</span><span class="see-all">See all ingredients &rarr;</span></div></button>
+          <button type="button" class="addin-card" data-flavor="honey-walnut" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Honey Walnut</strong><span>Honey and toasted walnuts</span><span class="see-all">See all ingredients &rarr;</span></div></button>
+          <button type="button" class="addin-card" data-flavor="blueberry-lemon" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Blueberry Lemon</strong><span>Dried blueberries and fresh lemon zest</span><span class="see-all">See all ingredients &rarr;</span></div></button>
+        </div>
+        <div class="allergen" role="note" style="margin-top:1.5rem"><strong>Allergens:</strong> every bake contains <strong>wheat (gluten)</strong>. Our kitchen also handles tree nuts and dairy, so cross-contact is possible. Please mention allergies when you order.</div>
       </div>
     </section>
 
@@ -156,20 +168,11 @@
       </div>
     </section>
 
-    <!-- Add-ins & allergens -->
-    <section class="slate flavors-section" aria-labelledby="addins-title">
+    <!-- Photo -->
+    <section class="photo-square-section" aria-label="Photo">
       <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Flavors</span>
-          <h2 id="addins-title">What's in each flavor</h2>
-        </div>
-        <div class="addins-grid">
-          <button type="button" class="addin-card" data-flavor="pretzel" aria-haspopup="dialog"><img src="assets/bread-pretzel-bun.webp" alt="" /><div><strong>Pretzel Bun</strong><span>Dipped in a food-grade lye bath and topped with pretzel salt</span><span class="see-all">See all ingredients &rarr;</span></div></button>
-          <button type="button" class="addin-card" data-flavor="classic" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Classic Loaf</strong><span>Just the four base ingredients</span><span class="see-all">See all ingredients &rarr;</span></div></button>
-          <button type="button" class="addin-card" data-flavor="honey-walnut" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Honey Walnut</strong><span>Honey and toasted walnuts</span><span class="see-all">See all ingredients &rarr;</span></div></button>
-          <button type="button" class="addin-card" data-flavor="blueberry-lemon" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Blueberry Lemon</strong><span>Dried blueberries and fresh lemon zest</span><span class="see-all">See all ingredients &rarr;</span></div></button>
-        </div>
-        <div class="allergen" role="note" style="margin-top:1.5rem"><strong>Allergens:</strong> every bake contains <strong>wheat (gluten)</strong>. Our kitchen also handles tree nuts and dairy, so cross-contact is possible. Please mention allergies when you order.</div>
+        <!-- TODO: swap in your own square photo (assets/photo-square.jpg) -->
+        <img class="photo-square" src="assets/photo-square.jpg" alt="Freshly baked sourdough loaves" width="608" height="608" loading="lazy" />
       </div>
     </section>
 
