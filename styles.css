@@ -445,11 +445,16 @@ button.addin-card:hover { transform: translateY(-2px); border-color: var(--orang
 .pattern-bg { position: relative; isolation: isolate; overflow: hidden; }
 .pattern-bg::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: url("assets/logo-pattern.webp") center top / 520px auto repeat; opacity: .1;
+  background: url("assets/logo-pattern.webp") center var(--pat-y, 0px) / 520px auto repeat; opacity: .1;
 }
 @media (max-width: 760px) { .pattern-bg::before { background-size: 300px auto; } }
 
 /* ---------- About: wide photo ---------- */
-.photo-wide-section { padding-block: clamp(2.5rem, 6vw, 4rem) 0; }
+.photo-wide-section { padding-block: clamp(2.5rem, 6vw, 4rem) 2.5rem; }
 .photo-wide { width: 100%; aspect-ratio: 3 / 1; object-fit: cover; object-position: center 40%; border-radius: var(--radius); box-shadow: 0 14px 30px rgba(43,50,16,.18); }
 @media (max-width: 760px) { .photo-wide { aspect-ratio: 2 / 1; } }
+
+/* ---------- About: sign-off + continuous pattern under CTA and footer ---------- */
+.signoff { font-family: var(--display); font-variation-settings: "SOFT" 100; font-style: italic; color: var(--orange); font-size: clamp(1.2rem, 2.2vw, 1.4rem) !important; font-weight: 700; line-height: 1.3; margin-top: 1.25rem; }
+footer.pattern-bg { border-top: 0; }
+.cta-band.pattern-bg { padding-block: 1rem clamp(1.5rem, 4vw, 2.5rem); }

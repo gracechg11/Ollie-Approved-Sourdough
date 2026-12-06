@@ -59,6 +59,7 @@
             <p>Once I came back home, I couldn't stop thinking about it, so I started making my own loaves. The very first loaf I made completely by myself was taste-tested (aka stolen) by my dog, <strong>Ollie</strong>, who devoured it before anyone could stop him.</p>
             <p class="story-lead">Since then, every loaf has been Ollie Approved.</p>
             <p>Hope you enjoy it as much as he does!</p>
+            <p class="signoff">With love,<br />Grace</p>
           </div>
         </div>
       </div>
@@ -168,7 +169,7 @@
     </section>
 
     <!-- Photo -->
-    <section class="photo-wide-section" aria-label="Photo">
+    <section class="photo-wide-section pattern-bg" aria-label="Photo">
       <div class="container">
         <!-- TODO: swap in your own wide photo -->
         <img class="photo-wide" src="assets/hero-loaves.jpg" alt="Freshly baked sourdough loaves" width="608" height="965" loading="lazy" />
@@ -176,7 +177,7 @@
     </section>
 
     <!-- Back to ordering -->
-    <section class="cta-band" aria-labelledby="cta-title">
+    <section class="cta-band pattern-bg" aria-labelledby="cta-title">
       <div class="container">
         <h2 id="cta-title"><img class="still-hungry" src="assets/title-hungry.webp" alt="Hungry?" width="392" height="114" /></h2>
         <a class="btn" href="index.html#hungry">Start your order</a>
@@ -184,7 +185,7 @@
     </section>
   </main>
 
-  <footer>
+  <footer class="pattern-bg">
     <img src="assets/logo-badge-orange.webp" alt="Ollie Approved Sourdough, organic bakery, est. 2026" width="600" height="711" />
     <p>Pickup Fridays &amp; Saturdays &middot; Order by Wednesday 8 pm</p>
     <p>&copy; <span id="year">2026</span> Ollie Approved Sourdough</p>
@@ -230,6 +231,12 @@
       d.querySelector(".dialog-close").addEventListener("click", () => d.close());
       d.addEventListener("click", e => { if (e.target === d) d.close(); }); // click outside to close
     });
+  
+    // Line up the logo pattern across neighbouring sections so it flows without seams
+    const alignPattern = () => document.querySelectorAll(".pattern-bg").forEach(el => {
+      el.style.setProperty("--pat-y", -(el.getBoundingClientRect().top + scrollY) + "px");
+    });
+    addEventListener("load", alignPattern); addEventListener("resize", alignPattern); alignPattern();
   </script>
 </body>
 </html>
