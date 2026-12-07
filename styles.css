@@ -80,7 +80,7 @@ img { max-width: 100%; height: auto; display: block; }
     linear-gradient(180deg, rgba(43,50,16,.25), rgba(43,50,16,.55));
 }
 .hero-logo { width: min(80vw, 440px); height: auto; margin-inline: auto; filter: drop-shadow(0 4px 18px rgba(0,0,0,.35)); }
-.hero p { font-size: clamp(1rem, 2vw, 1.15rem); max-width: 36ch; margin: .9rem auto 0; color: #f4efe2; }
+.hero p { font-size: clamp(.9rem, 3.6vw, 1.15rem); max-width: none; white-space: nowrap; margin: .9rem auto 0; color: #f4efe2; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
