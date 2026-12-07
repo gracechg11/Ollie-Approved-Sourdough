@@ -33,8 +33,14 @@
     <header class="about-hero pattern-bg">
       <div class="container">
         <span class="eyebrow">About us</span>
-        <h1 class="lettered"><img src="assets/title-what-makes.webp" alt="What makes our bread special?" width="1400" height="96" /></h1>
-        <p>A recipe learned from friends abroad, four simple ingredients, and one very serious taste-tester.</p>
+        <h1 class="lettered">
+          <picture>
+            <source media="(max-width: 760px)" srcset="assets/title-what-makes-2line.webp" width="853" height="206" />
+            <img src="assets/title-what-makes.webp" alt="What makes our bread special?" width="1400" height="96" />
+          </picture>
+        </h1>
+        <!-- TODO: swap in your own photo for the intro -->
+        <img class="hero-photo" src="assets/hero-loaves.jpg" alt="Freshly baked sourdough loaves" width="608" height="965" />
       </div>
     </header>
 
