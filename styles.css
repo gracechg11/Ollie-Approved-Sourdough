@@ -471,3 +471,16 @@ html { scroll-snap-type: y mandatory; scroll-padding-top: 64px; }
 main > header, main > section:not(.story-section):not(.cta-band), .garland-border.top { scroll-snap-align: start; }
 footer { scroll-snap-align: end; }
 @media (prefers-reduced-motion: reduce) { html { scroll-snap-type: none; } }
+
+/* ---------- Online payment ---------- */
+.link-btn { background: none; border: 0; padding: 0; color: var(--orange); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pay-step { margin: .4rem 0 1.2rem; padding-top: 1rem; border-top: 1.5px solid var(--line); }
+.pay-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .8rem; }
+.pay-head strong { font-family: var(--display); font-variation-settings: "SOFT" 100; font-size: 1.2rem; color: var(--olive); }
+.alt-pay { margin: .9rem 0 0; font-size: .9rem; color: var(--muted); }
+.order-done { background: #fff; border-radius: var(--radius); padding: clamp(1.5rem, 4vw, 2.5rem); border: 1.5px solid var(--line); text-align: center; outline: none; }
+.order-done img { width: 120px; margin: 0 auto .5rem; }
+.order-done h3 { font-size: clamp(1.5rem, 3vw, 2rem); color: var(--orange); }
+.order-done ul { list-style: none; padding: 0; margin: 1rem auto; max-width: 34ch; text-align: left; font-size: .95rem; }
+.order-done li { padding: .35rem 0; border-bottom: 1px dashed var(--line); }
+.done-small { font-size: .9rem; color: var(--muted); }

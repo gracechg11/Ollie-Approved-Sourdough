@@ -11,6 +11,7 @@
   <!-- Stand-ins for the brand fonts (brand-font notes are at the top of styles.css). -->
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Questrial&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://js.stripe.com/v3/" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -157,7 +158,7 @@
       <div class="container form-wrap">
         <div class="form-intro">
           <h2 id="order-title" class="lettered"><img src="assets/title-send-inquiry.webp" alt="Send your order inquiry!" width="1000" height="258" /></h2>
-          <p>This is a request, not a final order. We'll reply within 24 hours to confirm availability, your total, and the pickup address.</p>
+          <p>Pay online with Apple Pay or card and your order is in. We'll email your receipt and the pickup address.</p>
           <img src="assets/logo-mascot-orange.webp" alt="Ollie the dog hugging a loaf of bread" width="292" height="298" />
           <hr class="intro-divider" />
           <a class="special-link" href="about.html">Wait, what makes our bread <span style="white-space:nowrap">special? <span aria-hidden="true">&rarr;</span></span></a>
@@ -201,9 +202,25 @@
             <label for="f-notes">Notes, allergies, or special requests <span class="hint">(optional)</span></label>
             <textarea id="f-notes" placeholder="e.g. sliced please, nut allergy in household"></textarea>
           </div>
-          <button type="submit" class="btn">Send inquiry</button>
+          <div class="pay-step" id="pay-step" hidden>
+            <div class="pay-head">
+              <strong>Payment</strong>
+              <button type="button" class="link-btn" id="edit-order">Edit order</button>
+            </div>
+            <div id="payment-element"></div>
+          </div>
+          <button type="submit" class="btn" id="submit-btn">Continue to payment</button>
+          <p class="alt-pay">Prefer to pay at pickup with Zelle, Cash App, or Venmo? <button type="button" class="link-btn" id="send-inquiry">Send an inquiry instead</button></p>
           <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
         </form>
+
+        <div class="order-done" id="order-done" hidden tabindex="-1">
+          <img src="assets/logo-mascot-orange.webp" alt="" width="292" height="298" />
+          <h3>Ding! Your order is in.</h3>
+          <p id="done-text"></p>
+          <ul id="done-list"></ul>
+          <p class="done-small">A receipt is on its way to your email. Questions? Reply to that email anytime.</p>
+        </div>
       </div>
     </section>
 
@@ -234,7 +251,7 @@
           <div class="info-card">
             <h3>Payment &amp; policies</h3>
             <ul>
-              <li>Pay at pickup with Zelle, Cash App, or Venmo.</li>
+              <li>Pay online when you order (Apple Pay or card), or at pickup with Zelle, Cash App, or Venmo.</li>
               <li>Unclaimed orders are held until the end of the pickup window.</li>
               <li>Need to cancel? Let us know by Thursday noon.</li>
             </ul>
@@ -255,6 +272,10 @@
     // ---- Configuration -----------------------------------------------------
     // Inquiries open the visitor's email app addressed to this inbox.
     const ORDER_EMAIL = "orders@example.com"; // TODO: replace with the bakery's email
+    // Online payments: the Cloudflare worker (worker/index.js) prices the order and starts the Stripe charge
+    const PAYMENTS_URL = "https://ollie-payments.grace-chung.workers.dev";
+    const STRIPE_KEY = "pk_test_REPLACE_ME"; // TODO: Stripe publishable key (starts with pk_test_ or pk_live_)
+    let payment = null; // { stripe, elements, amount } once the payment box is showing
 
     // The menu. Swap `photo` for each loaf's own picture as new photos come in.
     const PRODUCTS = [
@@ -463,6 +484,7 @@
         ? `<ul>${html}</ul><p class="recap-total">Estimated total: ${money(orderTotal())}</p>`
         : `<p style="margin:.3rem 0 0">Nothing selected yet. <a href="#hungry">Choose from the menu</a>.</p>`;
       if (lines.length) document.getElementById("recap").classList.remove("invalid");
+      if (payment) resetPayment("Your order changed. Tap Continue to payment to see the new total.");
     }
     render();
 
@@ -480,50 +502,153 @@
       }
     }
 
-    form.addEventListener("submit", e => {
-      e.preventDefault();
-      statusBox.className = "form-status"; statusBox.textContent = "";
-      const name = $("f-name").value.trim(), email = $("f-email").value.trim();
-      const pickup = $("f-pickup").value, phone = $("f-phone").value.trim(), notes = $("f-notes").value.trim();
-      const lines = orderLines();
-      const boxIncomplete = boxCount() > 0 && boxCount() < state.box.size;
+    const submitBtn = $("submit-btn");
+    const showStatus = (kind, text) => { statusBox.className = "form-status" + (kind ? " " + kind : ""); statusBox.textContent = text || ""; };
 
+    // Checks the order and the customer's details; returns them, or null after highlighting what's missing
+    function checkForm() {
+      showStatus();
+      const d = {
+        name: $("f-name").value.trim(), email: $("f-email").value.trim(), pickup: $("f-pickup").value,
+        phone: $("f-phone").value.trim(), notes: $("f-notes").value.trim(), lines: orderLines()
+      };
+      const boxIncomplete = boxCount() > 0 && boxCount() < state.box.size;
       const checks = [
-        [$("recap"), lines.length === 0],
-        [$("f-name"), !name],
-        [$("f-email"), !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)],
-        [$("f-pickup"), !pickup]
+        [$("recap"), d.lines.length === 0],
+        [$("f-name"), !d.name],
+        [$("f-email"), !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)],
+        [$("f-pickup"), !d.pickup]
       ];
       let first = null;
       checks.forEach(([el, bad]) => { mark(el, bad); if (bad && !first) first = el; });
       if (first || boxIncomplete) {
-        statusBox.className = "form-status fail";
-        statusBox.textContent = boxIncomplete && !first
+        showStatus("fail", boxIncomplete && !first
           ? `Your box of ${state.box.size} has ${boxCount()} mini loaves. Choose ${state.box.size - boxCount()} more, or switch to a smaller box.`
-          : "Please fix the highlighted fields and try again.";
+          : "Please fix the highlighted fields and try again.");
         if (first && first.focus && first.id !== "recap") first.focus();
         else if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+        return null;
+      }
+      return d;
+    }
+
+    function resetPayment(message) {
+      if (!payment) return;
+      payment.elements.getElement("payment")?.destroy();
+      payment = null;
+      $("pay-step").hidden = true;
+      submitBtn.disabled = false; submitBtn.textContent = "Continue to payment";
+      if (message) showStatus("fail", message);
+    }
+
+    function showDone(name, pickup, lines, amount) {
+      form.hidden = true;
+      $("done-text").textContent = `Thanks${name ? ", " + name : ""}! You paid ${money(amount / 100)}` + (pickup ? ` and we'll see you ${pickup.split(",")[0]}.` : ".");
+      $("done-list").innerHTML = (lines || []).map(l => `<li>${l.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</li>`).join("");
+      const done = $("order-done"); done.hidden = false; done.focus();
+      done.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Step 1: ask the worker to price the order, then show Stripe's payment box (Apple Pay / card)
+    async function startPayment(d) {
+      if (typeof Stripe === "undefined" || STRIPE_KEY.includes("REPLACE")) {
+        showStatus("fail", "Online payment isn't switched on yet. Tap \"Send an inquiry instead\" below for now.");
         return;
       }
+      submitBtn.disabled = true; submitBtn.textContent = "Getting payment ready…";
+      try {
+        const res = await fetch(PAYMENTS_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            recipe: state.recipe, mini: state.mini, loaf: state.loaf, box: state.box,
+            customer: { name: d.name, email: d.email, phone: d.phone, pickup: d.pickup, notes: d.notes }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.clientSecret) throw new Error(data.error || "Payment couldn't start.");
+        const stripe = Stripe(STRIPE_KEY);
+        const elements = stripe.elements({
+          clientSecret: data.clientSecret,
+          appearance: { theme: "stripe", variables: { colorPrimary: "#CE5724", colorText: "#2B3210", borderRadius: "10px", fontFamily: "Questrial, system-ui, sans-serif" } }
+        });
+        elements.create("payment", { layout: "tabs" }).mount("#payment-element");
+        payment = { stripe, elements, amount: data.amount, lines: data.lines, name: d.name, pickup: d.pickup };
+        $("pay-step").hidden = false;
+        submitBtn.textContent = `Pay ${money(data.amount / 100)}`;
+        $("pay-step").scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (err) {
+        showStatus("fail", (err.message || "Payment couldn't start.") + " Please try again.");
+        submitBtn.textContent = "Continue to payment";
+      }
+      submitBtn.disabled = false;
+    }
 
-      const body = [
-        "Hi Ollie Approved Sourdough,", "", "I'd like to place an order inquiry:", "",
-        ...lines.map(l => "- " + l), "",
-        `Estimated total: ${money(orderTotal())} (to be confirmed)`, "",
-        `Pickup: ${pickup}`, "", `Name: ${name}`, `Email: ${email}`,
-        phone ? `Phone: ${phone}` : null,
-        notes ? `\nNotes: ${notes}` : null
-      ].filter(l => l !== null).join("\n");
-      const subject = `Order inquiry from ${name} (${pickup.split(",")[0]} pickup)`;
-      window.location.href = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    // Step 2: charge the card right away
+    async function confirmPayment() {
+      const p = payment;
+      submitBtn.disabled = true; submitBtn.textContent = "Paying…"; showStatus();
+      const { error, paymentIntent } = await p.stripe.confirmPayment({
+        elements: p.elements,
+        redirect: "if_required",
+        confirmParams: { return_url: location.origin + location.pathname + "#order" }
+      });
+      if (error) {
+        showStatus("fail", error.message || "The payment didn't go through. Please try again.");
+        submitBtn.disabled = false; submitBtn.textContent = `Pay ${money(p.amount / 100)}`;
+        return;
+      }
+      if (paymentIntent && (paymentIntent.status === "succeeded" || paymentIntent.status === "processing")) {
+        showDone(p.name, p.pickup, p.lines, p.amount);
+      }
+    }
 
-      statusBox.className = "form-status success";
-      statusBox.textContent = `Thanks, ${name}! Your email app should open with your inquiry ready to send. If it didn't, email us at ${ORDER_EMAIL}.`;
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (payment) { confirmPayment(); return; }
+      const d = checkForm();
+      if (d) startPayment(d);
     });
+
+    $("edit-order").addEventListener("click", () => {
+      resetPayment();
+      document.getElementById("hungry").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Pay at pickup instead: email the order as an inquiry
+    $("send-inquiry").addEventListener("click", () => {
+      const d = checkForm();
+      if (!d) return;
+      const body = [
+        "Hi Ollie Approved Sourdough,", "", "I'd like to place an order and pay at pickup:", "",
+        ...d.lines.map(l => "- " + l), "",
+        `Estimated total: ${money(orderTotal())} (to be confirmed)`, "",
+        `Pickup: ${d.pickup}`, "", `Name: ${d.name}`, `Email: ${d.email}`,
+        d.phone ? `Phone: ${d.phone}` : null,
+        d.notes ? `\nNotes: ${d.notes}` : null
+      ].filter(l => l !== null).join("\n");
+      const subject = `Order inquiry from ${d.name} (${d.pickup.split(",")[0]} pickup)`;
+      window.location.href = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      showStatus("success", `Thanks, ${d.name}! Your email app should open with your order ready to send. If it didn't, email us at ${ORDER_EMAIL}.`);
+    });
+
+    // Some payment methods leave the page and come back here: show the result
+    (function () {
+      const q = new URLSearchParams(location.search), secret = q.get("payment_intent_client_secret");
+      if (!secret) return;
+      history.replaceState(null, "", location.pathname + "#order");
+      addEventListener("load", async () => {
+        if (typeof Stripe === "undefined") return;
+        const { paymentIntent } = await Stripe(STRIPE_KEY).retrievePaymentIntent(secret);
+        if (paymentIntent && (paymentIntent.status === "succeeded" || paymentIntent.status === "processing")) {
+          showDone("", "", [paymentIntent.description || "Your Ollie Approved order"], paymentIntent.amount);
+        } else showStatus("fail", "That payment didn't go through. Please try again.");
+      });
+    })();
 
     form.addEventListener("input", e => {
       const wrap = e.target.closest(".field");
       if (wrap && wrap.classList.contains("invalid")) mark(e.target, false);
+      if (payment && e.target.matches("#f-name, #f-email, #f-pickup, #f-phone, #f-notes")) resetPayment("You changed your details. Tap Continue to payment again.");
     });
   </script>
 </body>
