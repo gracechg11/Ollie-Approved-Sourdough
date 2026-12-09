@@ -274,7 +274,7 @@
     const ORDER_EMAIL = "orders@example.com"; // TODO: replace with the bakery's email
     // Online payments: the Cloudflare worker (worker/index.js) prices the order and starts the Stripe charge
     const PAYMENTS_URL = "https://ollie-payments.grace-chung.workers.dev";
-    const STRIPE_KEY = "pk_test_REPLACE_ME"; // TODO: Stripe publishable key (starts with pk_test_ or pk_live_)
+    const STRIPE_KEY = "pk_test_51UkS1dDYuEpiunXKIn74gc1rgTQIV32cEuXQSgWCSCHektELwM3Mwq4V1AmYSyNemNZwyV8gkqgqyOQaF57fpL8n0030BDPREn"; // Stripe publishable key (test mode; swap for pk_live_ to take real payments)
     let payment = null; // { stripe, elements, amount } once the payment box is showing
 
     // The menu. Swap `photo` for each loaf's own picture as new photos come in.
