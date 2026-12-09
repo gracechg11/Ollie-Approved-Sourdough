@@ -127,11 +127,11 @@ section { padding-block: clamp(3.5rem, 8vw, 5.5rem); }
 @media (max-width: 700px) {
   .size-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
   .size-btn { padding: .9rem .35rem .8rem; gap: .15rem; justify-content: flex-start; }
-  .size-art { height: 52px; margin-bottom: .25rem; align-items: center; }
-  .size-art .s { width: 36px; }
-  .size-art .m { width: 56px; }
-  .size-art .cluster { grid-template-columns: repeat(3, 20px); gap: 1px; }
-  .size-art .cluster img { width: 20px; }
+  .size-art { height: 84px; margin-bottom: .3rem; align-items: center; }
+  .size-art .s { width: 52px; }
+  .size-art .m { width: 86px; }
+  .size-art .cluster { grid-template-columns: repeat(3, 29px); gap: 1px; }
+  .size-art .cluster img { width: 29px; }
   .size-title { font-size: 1rem; }
   .size-sub { font-size: .7rem; line-height: 1.3; display: block; }
   .size-btn .chip { font-size: .6rem; }
