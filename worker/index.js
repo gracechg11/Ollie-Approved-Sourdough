@@ -59,6 +59,7 @@ export default {
       const clean = (s, max = 300) => String(s || "").slice(0, max).trim();
       if (!clean(c.name) || !/^\S+@\S+\.\S+$/.test(clean(c.email)) || !clean(c.pickup)) throw new Error("Please add your name, email and pickup day.");
       const { cents, lines } = priceOrder(o);
+      if (!env.STRIPE_SECRET_KEY) return reply({ error: "Payment couldn't start: the STRIPE_SECRET_KEY secret isn't set in Cloudflare." }, 500);
 
       const form = new URLSearchParams({
         amount: String(cents),
@@ -78,7 +79,11 @@ export default {
         body: form,
       });
       const pi = await res.json();
-      if (!res.ok) return reply({ error: "Payment couldn't start. Please try again." }, 502);
+      if (!res.ok) {
+        // Pass on Stripe's reason (Stripe never includes the full key in it)
+        const why = pi.error?.message || `Stripe answered ${res.status}`;
+        return reply({ error: `Payment couldn't start: ${why}` }, 502);
+      }
       return reply({ clientSecret: pi.client_secret, amount: cents, lines });
     } catch (e) {
       return reply({ error: e.message || "Something went wrong." }, 400);
