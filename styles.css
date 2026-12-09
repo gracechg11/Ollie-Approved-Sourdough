@@ -538,3 +538,16 @@ html:has(.site-nav.over-hero) { scroll-padding-top: 0; }
 .hero-doodle.right { right: 2%; height: calc(var(--doodle-h) * 631 / 698); }
 .hero > div { position: relative; z-index: 1; }
 @media (max-width: 960px) { .hero-doodle { display: none; } }
+
+/* ---------- Home: trees and sun on the banner (phones and tablets) ---------- */
+.hero-doodle-m, .m-break { display: none; }
+@media (max-width: 640px) {
+  .hero-doodle-m { display: block; position: absolute; z-index: 0; pointer-events: none; max-width: none; }
+  .hero-doodle-m.trees-left { left: 1.5%; bottom: 0; width: 14.1%; }
+  .hero-doodle-m.sun { right: .7%; top: 0; width: 21.9%; }
+  .hero-doodle-m.tree-right { right: 3.1%; bottom: 0; width: 8.8%; }
+}
+@media (max-width: 640px) {
+  .m-break { display: inline; }
+  .hero p { font-size: .9rem; line-height: 1.35; }
+}
