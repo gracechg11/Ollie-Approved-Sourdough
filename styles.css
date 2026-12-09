@@ -551,3 +551,11 @@ html:has(.site-nav.over-hero) { scroll-padding-top: 0; }
   .m-break { display: inline; }
   .hero p { font-size: .9rem; line-height: 1.35; }
 }
+
+/* Tablets: the phone drawings, with the sun moved below the menu links */
+@media (min-width: 641px) and (max-width: 960px) {
+  .hero-doodle-m { display: block; position: absolute; z-index: 0; pointer-events: none; max-width: none; }
+  .hero-doodle-m.trees-left { left: 2%; bottom: 0; width: 12.5%; }
+  .hero-doodle-m.sun { right: 2%; top: 64px; width: 15%; }
+  .hero-doodle-m.tree-right { right: 4%; bottom: 0; width: 7.5%; }
+}
