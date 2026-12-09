@@ -529,3 +529,11 @@ html:has(.site-nav.over-hero) { scroll-padding-top: 0; }
 .lettered-link img { width: min(100%, 360px); transition: transform .15s; }
 .lettered-link:hover img { transform: translateX(4px); }
 .order-done h3 img.done-title { width: min(100%, 380px); margin: .25rem auto 0; }
+
+/* ---------- Home: hand-drawn houses on the banner (desktop) ---------- */
+.hero { --doodle-h: min(330px, 26vw); }
+.hero-doodle { position: absolute; bottom: 0; z-index: 0; pointer-events: none; width: auto; max-width: none; }
+.hero-doodle.left { left: 1%; height: var(--doodle-h); }
+.hero-doodle.right { right: 2%; height: calc(var(--doodle-h) * 631 / 698); }
+.hero > div { position: relative; z-index: 1; }
+@media (max-width: 960px) { .hero-doodle { display: none; } }
