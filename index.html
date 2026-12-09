@@ -18,10 +18,16 @@
 
   <nav class="site-nav over-hero" aria-label="Main">
     <div class="container">
-      <ul class="nav-links">
+      <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-scrim" hidden></div>
+      <ul class="nav-links" id="nav-drawer">
+        <li class="drawer-head"><img src="assets/logo-wordmark-orange.webp" alt="" width="900" height="306" /><button type="button" class="drawer-close" aria-label="Close menu">&times;</button></li>
         <li><a href="#hungry">Menu</a></li>
         <li><a href="#pickup">Pickup</a></li>
         <li><a href="about.html">About us</a></li>
+        <li class="drawer-cta"><a class="btn" href="#hungry">Start your order</a></li>
       </ul>
     </div>
   </nav>
@@ -646,6 +652,22 @@
       if (wrap && wrap.classList.contains("invalid")) mark(e.target, false);
       if (payment && e.target.matches("#f-name, #f-email, #f-pickup, #f-phone, #f-notes")) resetPayment("You changed your details. Tap Continue to payment again.");
     });
+  
+    // ---- Phone menu drawer -----------------------------------------------------
+    (function () {
+      const toggle = document.querySelector(".menu-toggle"), scrim = document.querySelector(".nav-scrim");
+      const setOpen = open => {
+        document.body.classList.toggle("nav-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        scrim.hidden = !open;
+        if (open) document.querySelector("#nav-drawer a").focus(); 
+      };
+      toggle.addEventListener("click", () => setOpen(true));
+      document.querySelector(".drawer-close").addEventListener("click", () => { setOpen(false); toggle.focus(); });
+      scrim.addEventListener("click", () => setOpen(false));
+      document.querySelectorAll("#nav-drawer a").forEach(a => a.addEventListener("click", () => setOpen(false)));
+      addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) { setOpen(false); toggle.focus(); } });
+    })();
   </script>
 </body>
 </html>
