@@ -1,0 +1,8 @@
+// Settings Cloudflare uses when it builds the payment worker straight from GitHub.
+// The Stripe secret key is not here: add it in Cloudflare as a secret named STRIPE_SECRET_KEY.
+{
+  "name": "ollie-payments",
+  "main": "index.js",
+  "compatibility_date": "2025-12-01",
+  "workers_dev": true
+}
