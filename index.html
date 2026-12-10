@@ -48,6 +48,11 @@
       </div>
     </header>
 
+    <a class="club-ticker" href="#club">
+      <span class="sr-only">Ollie Club: any loaf and 2 mini loaves every week, $59 every 4 weeks. See the details.</span>
+      <span class="ticker-track" aria-hidden="true"><span class="ticker-group"><span>Ollie Club is here</span><i>★</i><span>Any loaf + 2 mini loaves every week</span><i>★</i><span>$59 every 4 weeks</span><i>★</i><span>Only 10 spots</span><i>★</i><span>Cancel anytime</span><i>★</i><span>Join the Ollie Club →</span><i>★</i></span><span class="ticker-group"><span>Ollie Club is here</span><i>★</i><span>Any loaf + 2 mini loaves every week</span><i>★</i><span>$59 every 4 weeks</span><i>★</i><span>Only 10 spots</span><i>★</i><span>Cancel anytime</span><i>★</i><span>Join the Ollie Club →</span><i>★</i></span></span>
+    </a>
+
     <!-- How hungry are you? -->
     <section id="hungry" class="pattern-bg" aria-labelledby="hungry-title">
       <div class="container">
@@ -248,6 +253,32 @@
       </div>
     </section>
 
+    <!-- Ollie Club subscription -->
+    <section id="club" class="club pattern-bg" aria-labelledby="club-title">
+      <div class="container">
+        <div class="club-card">
+          <div class="club-main">
+            <span class="eyebrow">New · only 10 spots</span>
+            <h2 id="club-title" class="club-title">Join the Ollie Club</h2>
+            <p class="club-lead">Fresh sourdough saved for you every week, so you never miss a bake.</p>
+            <ul class="club-perks">
+              <li><b>Any loaf you like</b>: Pretzel Bun, Classic, Honey Walnut or Blueberry Lemon</li>
+              <li><b>+ 2 mini loaves</b> every week</li>
+              <li><b>Pickup Friday or Saturday</b>, same as regular orders</li>
+              <li><b>Skip a week or cancel anytime</b>, no fees</li>
+            </ul>
+          </div>
+          <div class="club-side">
+            <p class="club-price"><s>$64</s> <strong>$59</strong></p>
+            <p class="club-per">every 4 weeks</p>
+            <span class="club-save">Save up to $5</span>
+            <a class="btn" id="club-join" href="#">Reserve your spot</a>
+            <p class="club-note">We'll email you to choose your loaf and set up payment.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="pattern-bg">
@@ -310,6 +341,8 @@
       document.getElementById("week-label").textContent =
         "Week of " + monday.toLocaleDateString("en-US", { month: "long", day: "numeric" });
       document.getElementById("year").textContent = now.getFullYear();
+    // Ollie Club: until online sign-up exists, reserving a spot opens an email.
+    document.getElementById("club-join").href = `mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("Ollie Club spot")}&body=${encodeURIComponent("Hi! I'd like to reserve a spot in the Ollie Club (any loaf + 2 mini loaves every week, $59 every 4 weeks).\n\nName:\nFavorite loaf:\nPickup day (Friday or Saturday):\n")}`;
     })();
 
     // ---- Flavor cards: each has a Mini row and a Loaf row ---------------------
