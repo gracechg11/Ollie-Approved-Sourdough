@@ -693,13 +693,13 @@ button.extra-card:hover { transform: translateY(-2px); }
 :root {
   --bread-shadow-sm:
     drop-shadow(-1px 2px 1px rgba(28,22,14,.5))
-    drop-shadow(-4px 4px 4px rgba(38,46,66,.3));
+    drop-shadow(-4px 4px 4px rgba(40,30,18,.3));
 }
 .product-photo { position: relative; isolation: isolate; }
 .product-photo img, .flavor .product-photo img { position: relative; z-index: 1; filter: none; }
 .product-photo::after {
   content: ""; position: absolute; z-index: 0; left: -14%; right: 10%; bottom: -6%; height: 26%;
-  background: radial-gradient(ellipse 50% 50% at 58% 42%, rgba(26,22,16,.7) 0%, rgba(30,30,40,.5) 30%, rgba(38,50,78,.22) 58%, rgba(70,95,140,.06) 78%, transparent 92%);
+  background: radial-gradient(ellipse 50% 50% at 58% 42%, rgba(26,20,12,.7) 0%, rgba(34,26,16,.48) 30%, rgba(44,34,22,.2) 58%, rgba(60,46,30,.06) 78%, transparent 92%);
   filter: blur(2px); pointer-events: none;
 }
 .size-art img, .size-art .cluster img, .box-art img, .mini-cluster img, .extra-art > img { filter: var(--bread-shadow-sm); }
