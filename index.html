@@ -118,20 +118,32 @@
 
         <!-- Panel: package -->
         <div class="menu-panel" id="panel-box" hidden>
-          <div class="panel-head">
-            <div class="box-picker">
-              <label for="box-size">Package size</label>
-              <select id="box-size">
-                <option value="4">Box of 4 mini loaves</option>
-                <option value="6">Box of 6 mini loaves</option>
-              </select>
+          <div class="box-step" id="box-sizes-step">
+            <h3 class="step-title"><span class="step-num">1</span> How many mini loaves?</h3>
+            <div class="box-sizes" role="radiogroup" aria-label="Package size">
+              <button type="button" class="box-size-opt" role="radio" aria-checked="false" data-size="4">
+                <span class="box-art four"><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /></span>
+                <span class="box-size-name">Box of 4</span>
+                <span class="box-size-price" data-price="4">$10</span>
+              </button>
+              <button type="button" class="box-size-opt" role="radio" aria-checked="false" data-size="6">
+                <span class="box-art six"><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /></span>
+                <span class="box-size-name">Box of 6</span>
+                <span class="box-size-price" data-price="6">$14</span>
+              </button>
             </div>
+          </div>
+          <div class="box-step" id="box-flavors" hidden>
+          <button type="button" class="box-back" id="box-back"><span aria-hidden="true">&larr;</span> Change box size <span class="box-back-size" id="box-back-size"></span></button>
+          <div class="panel-head">
+            <h3 class="step-title"><span class="step-num">2</span> Pick your flavors</h3>
             <div class="progress-wrap">
               <div class="progress-bar" aria-hidden="true"><span id="box-bar"></span></div>
               <span class="progress" id="box-progress" aria-live="polite">0 of 4 chosen</span>
             </div>
           </div>
           <div class="product-grid" data-group="box"></div>
+          </div>
         </div>
 
         <fieldset class="recipe-choice">
@@ -401,15 +413,28 @@
     }));
 
     // Box size
-    const boxSize = document.getElementById("box-size");
-    boxSize.addEventListener("change", () => {
-      state.box.size = +boxSize.value;
+    const boxOpts = document.querySelectorAll(".box-size-opt");
+    boxOpts.forEach(opt => opt.addEventListener("click", () => {
+      state.box.size = +opt.dataset.size;
+      boxOpts.forEach(o => o.setAttribute("aria-checked", String(o === opt)));
+      // Swap to step 2 in place: no scrolling
+      document.getElementById("box-sizes-step").hidden = true;
+      document.getElementById("box-flavors").hidden = false;
+      document.getElementById("box-back-size").textContent = `(Box of ${state.box.size})`;
+      document.getElementById("box-back").focus({ preventScroll: true });
       // Trim picks if the box got smaller
       let over = boxCount() - state.box.size;
       for (const p of [...PRODUCTS].reverse()) {
         while (over > 0 && state.box.items[p.id] > 0) { state.box.items[p.id]--; over--; }
       }
       render();
+    }));
+
+    // Back to step 1 to change the box size (flavors already picked are kept)
+    document.getElementById("box-back").addEventListener("click", () => {
+      document.getElementById("box-flavors").hidden = true;
+      document.getElementById("box-sizes-step").hidden = false;
+      document.querySelector('.box-size-opt[aria-checked="true"]')?.focus({ preventScroll: true });
     });
 
     // Classic / organic choice
@@ -466,8 +491,7 @@
       document.querySelectorAll('.product-grid[data-group="loaf"] .product').forEach(card =>
         card.querySelector(".product-price").textContent = money(loafPrice(card.dataset.id)));
       document.getElementById("mini-price").textContent = money(miniPrice(state.mini.pref)) + " each";
-      [...document.getElementById("box-size").options].forEach(o =>
-        o.textContent = `Box of ${o.value} mini loaves: ${money(boxPrice(+o.value))}`);
+      document.querySelectorAll(".box-size-price").forEach(el => el.textContent = money(boxPrice(+el.dataset.price)));
       const total = orderTotal(), totalEl = document.getElementById("summary-total");
       totalEl.hidden = total === 0;
       totalEl.textContent = `Estimated total: ${money(total)}`;

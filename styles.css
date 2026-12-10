@@ -559,3 +559,68 @@ html:has(.site-nav.over-hero) { scroll-padding-top: 0; }
   .hero-doodle-m.sun { right: 2%; top: 64px; width: 15%; }
   .hero-doodle-m.tree-right { right: 4%; bottom: 0; width: 7.5%; }
 }
+
+/* ---------- Size cards: flat tan tiles, bread with a cast shadow ---------- */
+.size-btn {
+  --tile: #EFE6D3;
+  background: var(--tile); border: 2px solid transparent; border-radius: 8px;
+  box-shadow: 0 2px 3px rgba(43,50,16,.10), 0 6px 14px rgba(43,50,16,.12);
+}
+.size-btn:hover { border-color: transparent; transform: translateY(-2px); box-shadow: 0 4px 6px rgba(43,50,16,.12), 0 12px 22px rgba(43,50,16,.16); }
+.size-btn[aria-expanded="true"] { background: var(--tile); border-color: var(--orange); box-shadow: 0 2px 3px rgba(43,50,16,.10), 0 8px 18px rgba(206,87,36,.22); }
+.size-btn[aria-expanded="true"]::after { background: var(--tile); }
+.size-art img { filter: drop-shadow(-14px 12px 5px rgba(48,36,22,.72)); }
+.size-art .cluster img { filter: drop-shadow(-6px 5px 3px rgba(48,36,22,.65)); }
+.size-title { color: var(--olive); }
+.size-sub { color: #6b6450; }
+@media (max-width: 700px) {
+  .size-art img { filter: drop-shadow(-11px 10px 3px rgba(45,34,20,.8)); }
+  .size-art .cluster img { filter: drop-shadow(-6px 5px 2px rgba(45,34,20,.72)); }
+}
+
+/* ---------- Menu cards inside each panel: same tan tiles and cast shadows ---------- */
+.product {
+  --tile: #EFE6D3;
+  background: var(--tile); border: 2px solid transparent; border-radius: 8px;
+  box-shadow: 0 2px 3px rgba(43,50,16,.10), 0 6px 14px rgba(43,50,16,.12);
+}
+.product-add { border-radius: 8px; }
+.product.selected { border-color: var(--orange); box-shadow: 0 2px 3px rgba(43,50,16,.10), 0 8px 18px rgba(206,87,36,.22); }
+.product-photo img { filter: drop-shadow(-12px 11px 4px rgba(45,34,20,.72)); }
+.mini-card { background: #EFE6D3; border: 0; border-radius: 8px; box-shadow: 0 2px 3px rgba(43,50,16,.10), 0 6px 14px rgba(43,50,16,.12); }
+.stepper button { background: var(--cream); }
+
+/* ---------- Package: step 1 pick 4 or 6, step 2 pick flavors ---------- */
+.box-step + .box-step { margin-top: 1.6rem; }
+.step-title { display: flex; align-items: center; gap: .6rem; font-size: 1.35rem; margin: 0 0 1rem; }
+.panel-head .step-title { margin: 0; }
+.step-num { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--orange); color: var(--cream); font-family: var(--body); font-size: .95rem; font-weight: 700; flex: none; }
+.box-sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 560px; }
+.box-size-opt {
+  font: inherit; color: var(--olive); cursor: pointer; text-align: center;
+  background: #EFE6D3; border: 2px solid transparent; border-radius: 8px; padding: 1.2rem .8rem 1rem;
+  display: flex; flex-direction: column; align-items: center; gap: .25rem;
+  box-shadow: 0 2px 3px rgba(43,50,16,.10), 0 6px 14px rgba(43,50,16,.12); transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.box-size-opt:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(43,50,16,.12), 0 12px 22px rgba(43,50,16,.16); }
+.box-size-opt[aria-checked="true"] { border-color: var(--orange); box-shadow: 0 2px 3px rgba(43,50,16,.10), 0 8px 18px rgba(206,87,36,.22); }
+.box-art { display: grid; gap: 4px; height: 118px; align-content: center; margin-bottom: .5rem; }
+.box-art.four { grid-template-columns: repeat(2, 52px); }
+.box-art.six { grid-template-columns: repeat(3, 52px); }
+.box-art img { width: 52px; filter: drop-shadow(-6px 5px 2px rgba(45,34,20,.68)); }
+.box-size-name { font-family: var(--display); font-variation-settings: "SOFT" 100; font-weight: 700; font-size: 1.2rem; }
+.box-size-price { font-weight: 700; color: var(--orange-dark); }
+@media (max-width: 560px) {
+  .box-sizes { gap: .6rem; }
+  .box-art { height: 92px; }
+  .box-art.four { grid-template-columns: repeat(2, 40px); }
+  .box-art.six { grid-template-columns: repeat(3, 34px); }
+  .box-art.four img { width: 40px; }
+  .box-art.six img { width: 34px; }
+  .product-photo img { filter: drop-shadow(-8px 7px 3px rgba(45,34,20,.72)); }
+}
+
+.box-step + .box-step { margin-top: 0; }
+.box-back { background: none; border: 0; padding: .2rem 0; margin-bottom: 1rem; font: inherit; font-weight: 700; color: var(--orange-dark); cursor: pointer; }
+.box-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.box-back-size { font-weight: 400; color: var(--muted); }
