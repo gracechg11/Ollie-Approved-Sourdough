@@ -559,3 +559,21 @@ html:has(.site-nav.over-hero) { scroll-padding-top: 0; }
   .hero-doodle-m.sun { right: 2%; top: 64px; width: 15%; }
   .hero-doodle-m.tree-right { right: 4%; bottom: 0; width: 7.5%; }
 }
+
+/* ---------- Size cards: flat tan tiles, bread with a cast shadow ---------- */
+.size-btn {
+  --tile: #EFE6D3;
+  background: var(--tile); border: 2px solid transparent; border-radius: 8px;
+  box-shadow: 0 2px 3px rgba(43,50,16,.10), 0 6px 14px rgba(43,50,16,.12);
+}
+.size-btn:hover { border-color: transparent; transform: translateY(-2px); box-shadow: 0 4px 6px rgba(43,50,16,.12), 0 12px 22px rgba(43,50,16,.16); }
+.size-btn[aria-expanded="true"] { background: var(--tile); border-color: var(--orange); box-shadow: 0 2px 3px rgba(43,50,16,.10), 0 8px 18px rgba(206,87,36,.22); }
+.size-btn[aria-expanded="true"]::after { background: var(--tile); }
+.size-art img { filter: drop-shadow(-14px 12px 5px rgba(48,36,22,.72)); }
+.size-art .cluster img { filter: drop-shadow(-6px 5px 3px rgba(48,36,22,.65)); }
+.size-title { color: var(--olive); }
+.size-sub { color: #6b6450; }
+@media (max-width: 700px) {
+  .size-art img { filter: drop-shadow(-11px 10px 3px rgba(45,34,20,.8)); }
+  .size-art .cluster img { filter: drop-shadow(-6px 5px 2px rgba(45,34,20,.72)); }
+}
