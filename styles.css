@@ -686,3 +686,23 @@ button.extra-card:hover { transform: translateY(-2px); }
   .menu-extras { grid-template-columns: 1fr; gap: .6rem; }
   .extra-card { padding: .8rem .9rem; gap: .8rem; }
 }
+
+/* ---------- Natural bread shadows ----------
+   Big photos: an oval ground shadow under the loaf (dark where it touches, cooler and softer
+   further out) plus a cool blue rim light on the lit top-right edge.
+   Small minis: a tight contact shadow, a soft cast shadow, then the blue rim light. */
+:root {
+  --rim-light: drop-shadow(3px -2px 3px rgba(150,185,235,.55));
+  --bread-shadow-sm:
+    drop-shadow(-1px 2px 1px rgba(28,22,14,.5))
+    drop-shadow(-4px 4px 4px rgba(38,46,66,.3))
+    drop-shadow(2px -1px 2px rgba(150,185,235,.5));
+}
+.product-photo { position: relative; isolation: isolate; }
+.product-photo img, .flavor .product-photo img { position: relative; z-index: 1; filter: var(--rim-light); }
+.product-photo::after {
+  content: ""; position: absolute; z-index: 0; left: -14%; right: 10%; bottom: -6%; height: 26%;
+  background: radial-gradient(ellipse 50% 50% at 58% 42%, rgba(26,22,16,.7) 0%, rgba(30,30,40,.5) 30%, rgba(38,50,78,.22) 58%, rgba(70,95,140,.06) 78%, transparent 92%);
+  filter: blur(2px); pointer-events: none;
+}
+.size-art img, .size-art .cluster img, .box-art img, .mini-cluster img, .extra-art > img { filter: var(--bread-shadow-sm); }
