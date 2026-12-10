@@ -54,66 +54,34 @@
         <div class="section-head">
           <span class="eyebrow" id="week-label">This week's bake</span>
           <h2 id="hungry-title" class="lettered"><img src="assets/title-how-hungry.webp" alt="How hungry are you?" width="1300" height="138" /></h2>
-          <p>Pick a size to open the menu.</p>
+          <p>Pick your flavors, then choose a mini or a full loaf.</p>
         </div>
 
-        <div class="size-options">
-          <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-mini" data-panel="mini">
-            <div class="size-art"><img class="s" src="assets/bread-mock-loaf.webp" alt="" /></div>
-            <div>
-              <span class="size-title">Mini loaf</span>
-              <span class="size-sub">100g &middot; from $3</span>
-            </div>
-          </button>
-          <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-loaf" data-panel="loaf">
-            <div class="size-art"><img class="m" src="assets/bread-mock-loaf.webp" alt="" /></div>
-            <div>
-              <span class="size-title">Loaf</span>
-              <span class="size-sub">500g &middot; from $8</span>
-            </div>
-          </button>
-          <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-box" data-panel="box">
-            <div class="size-art">
-              <div class="cluster">
-                <img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" />
-                <img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" />
-              </div>
-            </div>
-            <div>
-              <span class="size-title">Package</span>
-              <span class="size-sub">4 or 6 mini loaves &middot; from $10</span>
-            </div>
-          </button>
-        </div>
+        <!-- Flavors first: each card has a Mini and a Loaf row -->
+        <div class="flavor-grid" id="flavor-grid"></div>
 
-        <!-- Panel: single mini loaf -->
-        <div class="menu-panel" id="panel-mini" hidden>
-          <div class="mini-card">
-            <div class="product-photo"><img src="assets/bread-mock-loaf.webp" alt="A mini sourdough loaf" /></div>
-            <div>
-              <h3>Mini loaf (100g)</h3>
-              <p style="margin:0;color:var(--muted)">A little taste of our sourdough. Choose your flavor and how many you'd like.</p>
-              <div class="mini-controls">
-                <label class="sr-only" for="mini-pref">Preferred flavor</label>
-                <select id="mini-pref"></select>
-                <div class="stepper" aria-label="Number of mini loaves">
-                  <button type="button" data-mini="-1" aria-label="Remove one mini loaf">&minus;</button>
-                  <output id="mini-qty" aria-live="polite">0</output>
-                  <button type="button" data-mini="1" aria-label="Add one mini loaf">+</button>
-                </div>
-                <span class="price-tag" id="mini-price"></span>
-              </div>
+        <!-- Extras: baker's choice minis and the mix & match box -->
+        <div class="menu-extras">
+          <div class="extra-card" id="any-card">
+            <div class="extra-art"><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /></div>
+            <div class="extra-body">
+              <span class="extra-title">Baker's choice minis</span>
+              <span class="extra-sub">Any flavor, our pick &middot; <span id="any-price">$3</span> each</span>
+            </div>
+            <div class="stepper qty" aria-label="Baker's choice mini loaves">
+              <button type="button" data-any="-1" aria-label="Remove one baker's choice mini">&minus;</button>
+              <output id="any-qty" aria-live="polite">0</output>
+              <button type="button" data-any="1" aria-label="Add one baker's choice mini">+</button>
             </div>
           </div>
-        </div>
-
-        <!-- Panel: 500g loaf -->
-        <div class="menu-panel" id="panel-loaf" hidden>
-          <div class="panel-head">
-            <h3>Loaves (500g)</h3>
-            <p>Tap a loaf to add it. Tap again or use + / &minus; to change the amount.</p>
-          </div>
-          <div class="product-grid" data-group="loaf"></div>
+          <button type="button" class="extra-card box-open" id="box-open" aria-expanded="false" aria-controls="panel-box">
+            <div class="extra-art"><span class="mini-cluster"><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /></span></div>
+            <div class="extra-body">
+              <span class="extra-title">Mix &amp; match box <span class="deal-chip">Deal</span></span>
+              <span class="extra-sub">4 minis for <span data-box-from="4">$10</span> &middot; 6 for <span data-box-from="6">$14</span></span>
+            </div>
+            <span class="extra-cta" id="box-open-cta">Build a box &rarr;</span>
+          </button>
         </div>
 
         <!-- Panel: package -->
@@ -327,7 +295,7 @@
     // ---- State ---------------------------------------------------------------
     const state = {
       recipe: "classic",
-      mini: { qty: 0, pref: "any" },
+      minis: Object.fromEntries([...PRODUCTS.map(p => [p.id, 0]), ["any", 0]]), // mini loaves by flavor; "any" = baker's choice
       loaf: Object.fromEntries(PRODUCTS.map(p => [p.id, 0])),
       box:  { size: 4, items: Object.fromEntries(PRODUCTS.map(p => [p.id, 0])) }
     };
@@ -343,21 +311,54 @@
       document.getElementById("year").textContent = now.getFullYear();
     })();
 
-    // ---- Size buttons open one menu panel at a time --------------------------
-    const sizeBtns = document.querySelectorAll(".size-btn");
-    sizeBtns.forEach(btn => btn.addEventListener("click", () => {
-      const open = btn.getAttribute("aria-expanded") !== "true";
-      sizeBtns.forEach(b => {
-        b.setAttribute("aria-expanded", "false");
-        document.getElementById(b.getAttribute("aria-controls")).hidden = true;
-      });
-      if (open) {
-        btn.setAttribute("aria-expanded", "true");
-        const panel = document.getElementById(btn.getAttribute("aria-controls"));
-        panel.hidden = false;
-        if (window.innerWidth < 700) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+    // ---- Flavor cards: each has a Mini row and a Loaf row ---------------------
+    const flavorGrid = document.getElementById("flavor-grid");
+    PRODUCTS.forEach(p => {
+      const card = document.createElement("article");
+      card.className = "flavor";
+      card.dataset.id = p.id;
+      card.innerHTML = `
+        <span class="qty-badge" aria-hidden="true">x0</span>
+        <span class="product-photo"><img src="${p.photo}" alt="" loading="lazy" /></span>
+        <h3 class="product-name"></h3>
+        <span class="organic-chip">Organic</span>
+        <p class="product-desc"></p>
+        <div class="size-rows">
+          ${["mini", "loaf"].map(kind => `
+          <div class="size-row" data-kind="${kind}">
+            <span class="size-label"><strong>${kind === "mini" ? "Mini" : "Loaf"}</strong><small>${kind === "mini" ? "100g" : "500g"} &middot; <span class="row-price"></span></small></span>
+            <span class="stepper qty">
+              <button type="button" data-step="-1" aria-label="Remove one ${p.name} ${kind}">&minus;</button>
+              <output aria-live="polite">0</output>
+              <button type="button" data-step="1" aria-label="Add one ${p.name} ${kind}">+</button>
+            </span>
+          </div>`).join("")}
+        </div>`;
+      card.querySelector(".product-name").textContent = p.name;
+      card.querySelector(".product-desc").textContent = p.desc;
+      card.querySelectorAll(".size-row").forEach(row => row.querySelectorAll("[data-step]").forEach(b =>
+        b.addEventListener("click", () => {
+          const bag = row.dataset.kind === "mini" ? state.minis : state.loaf;
+          bag[p.id] = Math.min(LOAF_MAX, Math.max(0, bag[p.id] + +b.dataset.step));
+          render();
+        })));
+      flavorGrid.append(card);
+    });
+
+    // Baker's choice minis
+    document.querySelectorAll("[data-any]").forEach(b => b.addEventListener("click", () => {
+      state.minis.any = Math.min(LOAF_MAX, Math.max(0, state.minis.any + +b.dataset.any));
+      render();
     }));
+
+    // Mix & match box opens the box builder below
+    const boxOpen = document.getElementById("box-open"), boxPanel = document.getElementById("panel-box");
+    boxOpen.addEventListener("click", () => {
+      const open = boxPanel.hidden;
+      boxPanel.hidden = !open;
+      boxOpen.setAttribute("aria-expanded", String(open));
+      document.getElementById("box-open-cta").innerHTML = open ? "Close &times;" : "Build a box &rarr;";
+    });
 
     // ---- Build product cards -------------------------------------------------
     function buildGrid(group) {
@@ -389,28 +390,13 @@
         grid.append(card);
       });
     }
-    buildGrid("loaf");
     buildGrid("box");
 
     function change(group, id, delta) {
-      if (group === "loaf") {
-        state.loaf[id] = Math.min(LOAF_MAX, Math.max(0, state.loaf[id] + delta));
-      } else {
-        if (delta > 0 && boxCount() >= state.box.size) return;
-        state.box.items[id] = Math.max(0, state.box.items[id] + delta);
-      }
+      if (delta > 0 && boxCount() >= state.box.size) return;
+      state.box.items[id] = Math.max(0, state.box.items[id] + delta);
       render();
     }
-
-    // Mini loaf controls
-    const miniPref = document.getElementById("mini-pref");
-    miniPref.innerHTML = `<option value="any">Any flavor</option>` +
-      PRODUCTS.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
-    miniPref.addEventListener("change", () => { state.mini.pref = miniPref.value; render(); });
-    document.querySelectorAll("[data-mini]").forEach(b => b.addEventListener("click", () => {
-      state.mini.qty = Math.min(LOAF_MAX, Math.max(0, state.mini.qty + +b.dataset.mini));
-      render();
-    }));
 
     // Box size
     const boxOpts = document.querySelectorAll(".box-size-opt");
@@ -444,14 +430,12 @@
     // ---- Render --------------------------------------------------------------
     function orderItems() {
       const items = [];
-      if (state.mini.qty) {
-        const pref = state.mini.pref === "any" ? "any flavor" : nameOf(state.mini.pref);
-        items.push({ text: `${state.mini.qty} x Mini loaf (${pref})`, cost: state.mini.qty * miniPrice(state.mini.pref) });
-      }
       PRODUCTS.forEach(p => {
-        const q = state.loaf[p.id];
+        const q = state.loaf[p.id], m = state.minis[p.id];
         if (q) items.push({ text: `${q} x ${p.name} loaf (500g)`, cost: q * loafPrice(p.id) });
+        if (m) items.push({ text: `${m} x ${p.name} mini (100g)`, cost: m * miniPrice(p.id) });
       });
+      if (state.minis.any) items.push({ text: `${state.minis.any} x Mini (100g), baker's choice`, cost: state.minis.any * miniPrice("any") });
       const n = boxCount();
       if (n) {
         const picks = PRODUCTS.filter(p => state.box.items[p.id]).map(p => `${state.box.items[p.id]} ${p.name}`).join(", ");
@@ -467,17 +451,38 @@
     }
 
     function render() {
-      ["loaf", "box"].forEach(group => {
-        const full = group === "box" && boxCount() >= state.box.size;
+      document.querySelectorAll(".flavor").forEach(card => {
+        const id = card.dataset.id, total = state.loaf[id] + state.minis[id];
+        card.classList.toggle("selected", total > 0);
+        card.querySelector(".qty-badge").textContent = "x" + total;
+        card.querySelectorAll(".size-row").forEach(row => {
+          const q = (row.dataset.kind === "mini" ? state.minis : state.loaf)[id];
+          row.querySelector("output").textContent = q;
+          row.querySelector(".row-price").textContent = money(row.dataset.kind === "mini" ? miniPrice(id) : loafPrice(id));
+          row.classList.toggle("has", q > 0);
+          const [minus, plus] = row.querySelectorAll("[data-step]");
+          minus.disabled = q === 0; plus.disabled = q >= LOAF_MAX;
+        });
+      });
+      document.getElementById("any-qty").textContent = state.minis.any;
+      document.getElementById("any-price").textContent = money(miniPrice("any"));
+      document.getElementById("any-card").classList.toggle("selected", state.minis.any > 0);
+      const [aMinus, aPlus] = document.querySelectorAll("[data-any]");
+      aMinus.disabled = state.minis.any === 0; aPlus.disabled = state.minis.any >= LOAF_MAX;
+      document.querySelectorAll("[data-box-from]").forEach(el => el.textContent = money(boxPrice(+el.dataset.boxFrom)));
+      document.getElementById("box-open").classList.toggle("selected", boxCount() > 0);
+
+      ["box"].forEach(group => {
+        const full = boxCount() >= state.box.size;
         document.querySelectorAll(`.product-grid[data-group="${group}"] .product`).forEach(card => {
           const id = card.dataset.id;
-          const q = group === "loaf" ? state.loaf[id] : state.box.items[id];
+          const q = state.box.items[id];
           const name = nameOf(id);
           card.classList.toggle("selected", q > 0);
           card.querySelector(".qty-badge").textContent = "x" + q;
           card.querySelector(".stepper output").textContent = q;
           const add = card.querySelector(".product-add");
-          const atMax = group === "loaf" ? q >= LOAF_MAX : full;
+          const atMax = full;
           add.disabled = atMax;
           add.setAttribute("aria-label", `Add ${name}` + (q ? `, ${q} selected` : ""));
           const [minus, plus] = card.querySelectorAll("[data-step]");
@@ -488,9 +493,6 @@
       });
 
       document.body.classList.toggle("is-organic", organic());
-      document.querySelectorAll('.product-grid[data-group="loaf"] .product').forEach(card =>
-        card.querySelector(".product-price").textContent = money(loafPrice(card.dataset.id)));
-      document.getElementById("mini-price").textContent = money(miniPrice(state.mini.pref)) + " each";
       document.querySelectorAll(".box-size-price").forEach(el => el.textContent = money(boxPrice(+el.dataset.price)));
       const total = orderTotal(), totalEl = document.getElementById("summary-total");
       totalEl.hidden = total === 0;
@@ -501,16 +503,13 @@
         n >= state.box.size ? `Box full: ${n} of ${state.box.size}` : `${n} of ${state.box.size} chosen`;
       document.getElementById("box-bar").style.width = (n / state.box.size * 100) + "%";
 
-      document.getElementById("mini-qty").textContent = state.mini.qty;
-      const [mMinus, mPlus] = document.querySelectorAll("[data-mini]");
-      mMinus.disabled = state.mini.qty === 0; mPlus.disabled = state.mini.qty >= LOAF_MAX;
 
       const lines = orderLines();
       const html = lines.length
         ? lines.map(l => `<li>${l.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</li>`).join("")
         : "";
       document.getElementById("summary-list").innerHTML =
-        html || `<li class="empty">Nothing yet. Pick a size above to start.</li>`;
+        html || `<li class="empty">Nothing yet. Pick a flavor above to start.</li>`;
       document.getElementById("recap-body").innerHTML = html
         ? `<ul>${html}</ul><p class="recap-total">Estimated total: ${money(orderTotal())}</p>`
         : `<p style="margin:.3rem 0 0">Nothing selected yet. <a href="#hungry">Choose from the menu</a>.</p>`;
@@ -591,7 +590,7 @@
         const res = await fetch(PAYMENTS_URL, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            recipe: state.recipe, mini: state.mini, loaf: state.loaf, box: state.box,
+            recipe: state.recipe, minis: state.minis, loaf: state.loaf, box: state.box,
             customer: { name: d.name, email: d.email, phone: d.phone, pickup: d.pickup, notes: d.notes }
           })
         });

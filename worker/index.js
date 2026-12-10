@@ -19,11 +19,12 @@ function priceOrder(o) {
   const int = (n, max = 50) => Number.isInteger(n) && n >= 0 && n <= max ? n : 0;
   let total = 0; const lines = [];
 
-  const miniQty = int(o.mini?.qty);
-  if (miniQty) {
-    const pref = NAMES[o.mini.pref] ? o.mini.pref : "any";
-    const each = PRICES.mini + (FLAVORED.includes(pref) ? PRICES.miniFlavored : 0) + (organic ? PRICES.miniOrganic : 0);
-    total += each * miniQty; lines.push(`${miniQty} x Mini loaf (${pref === "any" ? "baker's choice" : NAMES[pref]})`);
+  // Mini loaves by flavor ({ pretzel: 2, any: 1 }); older pages sent { qty, pref }
+  const minis = o.minis || (o.mini ? { [NAMES[o.mini.pref] ? o.mini.pref : "any"]: o.mini.qty } : {});
+  for (const [id, n] of Object.entries(minis)) {
+    const q = int(n); if (!q || !(NAMES[id] || id === "any")) continue;
+    const each = PRICES.mini + (FLAVORED.includes(id) ? PRICES.miniFlavored : 0) + (organic ? PRICES.miniOrganic : 0);
+    total += each * q; lines.push(`${q} x ${id === "any" ? "Mini (100g), baker's choice" : NAMES[id] + " mini (100g)"}`);
   }
   for (const [id, n] of Object.entries(o.loaf || {})) {
     const q = int(n); if (!q || !NAMES[id]) continue;
