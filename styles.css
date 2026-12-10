@@ -619,3 +619,8 @@ html:has(.site-nav.over-hero) { scroll-padding-top: 0; }
   .box-art.six img { width: 34px; }
   .product-photo img { filter: drop-shadow(-8px 7px 3px rgba(45,34,20,.72)); }
 }
+
+.box-step + .box-step { margin-top: 0; }
+.box-back { background: none; border: 0; padding: .2rem 0; margin-bottom: 1rem; font: inherit; font-weight: 700; color: var(--orange-dark); cursor: pointer; }
+.box-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.box-back-size { font-weight: 400; color: var(--muted); }

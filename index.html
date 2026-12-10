@@ -118,7 +118,7 @@
 
         <!-- Panel: package -->
         <div class="menu-panel" id="panel-box" hidden>
-          <div class="box-step">
+          <div class="box-step" id="box-sizes-step">
             <h3 class="step-title"><span class="step-num">1</span> How many mini loaves?</h3>
             <div class="box-sizes" role="radiogroup" aria-label="Package size">
               <button type="button" class="box-size-opt" role="radio" aria-checked="false" data-size="4">
@@ -134,6 +134,7 @@
             </div>
           </div>
           <div class="box-step" id="box-flavors" hidden>
+          <button type="button" class="box-back" id="box-back"><span aria-hidden="true">&larr;</span> Change box size <span class="box-back-size" id="box-back-size"></span></button>
           <div class="panel-head">
             <h3 class="step-title"><span class="step-num">2</span> Pick your flavors</h3>
             <div class="progress-wrap">
@@ -416,10 +417,11 @@
     boxOpts.forEach(opt => opt.addEventListener("click", () => {
       state.box.size = +opt.dataset.size;
       boxOpts.forEach(o => o.setAttribute("aria-checked", String(o === opt)));
-      const flavors = document.getElementById("box-flavors");
-      const first = flavors.hidden;
-      flavors.hidden = false;
-      if (first && window.innerWidth < 700) flavors.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Swap to step 2 in place: no scrolling
+      document.getElementById("box-sizes-step").hidden = true;
+      document.getElementById("box-flavors").hidden = false;
+      document.getElementById("box-back-size").textContent = `(Box of ${state.box.size})`;
+      document.getElementById("box-back").focus({ preventScroll: true });
       // Trim picks if the box got smaller
       let over = boxCount() - state.box.size;
       for (const p of [...PRODUCTS].reverse()) {
@@ -427,6 +429,13 @@
       }
       render();
     }));
+
+    // Back to step 1 to change the box size (flavors already picked are kept)
+    document.getElementById("box-back").addEventListener("click", () => {
+      document.getElementById("box-flavors").hidden = true;
+      document.getElementById("box-sizes-step").hidden = false;
+      document.querySelector('.box-size-opt[aria-checked="true"]')?.focus({ preventScroll: true });
+    });
 
     // Classic / organic choice
     document.querySelectorAll('input[name="recipe"]').forEach(r =>
