@@ -703,3 +703,12 @@ button.extra-card:hover { transform: translateY(-2px); }
   filter: blur(2px); pointer-events: none;
 }
 .size-art img, .size-art .cluster img, .box-art img, .mini-cluster img, .extra-art > img { filter: var(--bread-shadow-sm); }
+
+/* ---------- "Read about us →" under the special lettering ---------- */
+.read-about {
+  display: block; width: fit-content; margin-top: .4rem; font-weight: 700; font-size: 1rem;
+  color: var(--orange); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px;
+}
+.read-about:hover { color: var(--orange-dark); }
+.read-about span { display: inline-block; transition: transform .15s; }
+.read-about:hover span { transform: translateX(4px); }
