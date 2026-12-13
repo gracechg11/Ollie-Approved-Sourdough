@@ -2,7 +2,7 @@
 // It works out the price itself and asks Stripe to start a card / Apple Pay charge.
 // The Stripe secret key is NOT in this file: add it in Cloudflare as a secret named STRIPE_SECRET_KEY.
 
-const ALLOWED_ORIGINS = ["https://gracechg11.github.io"];
+const ALLOWED_ORIGINS = ["https://ollie-approved.com", "https://www.ollie-approved.com", "https://gracechg11.github.io"];
 
 // Keep in step with PRICES in index.html (dollars)
 const PRICES = {
