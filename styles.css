@@ -725,3 +725,5 @@ button.extra-card:hover { transform: translateY(-2px); }
   .about-answer span { display: block; }
   .about-answer span + span::before { content: none; }
 }
+
+footer .license { font-size: .8rem; opacity: .8; }
