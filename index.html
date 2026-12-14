@@ -180,6 +180,7 @@
               <label for="f-pickup">Pickup day <span class="req" aria-hidden="true">*</span></label>
               <select id="f-pickup" required>
                 <option value="">Select a day</option>
+                <option>Thursday, 4:00 – 7:00 pm</option>
                 <option>Friday, 4:00 – 7:00 pm</option>
                 <option>Saturday, 9:00 am – 12:00 pm</option>
               </select>
@@ -216,7 +217,7 @@
     <section id="pickup" class="slate" aria-labelledby="pickup-title">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Fresh every weekend</span>
+          <span class="eyebrow">Fresh every week</span>
           <h2 id="pickup-title" class="lettered"><img src="assets/title-pickup.webp" alt="Pick up details:" width="1100" height="130" /></h2>
           <p>All orders are pickup only for now. Bring a tote if you have one; loaves come wrapped in paper.</p>
         </div>
@@ -225,6 +226,7 @@
             <h3>When</h3>
             <table class="schedule">
               <tbody>
+                <tr><th scope="row">Thursday</th><td>4:00 – 7:00 pm</td></tr>
                 <tr><th scope="row">Friday</th><td>4:00 – 7:00 pm</td></tr>
                 <tr><th scope="row">Saturday</th><td>9:00 am – 12:00 pm</td></tr>
                 <tr><th scope="row">Order by</th><td>Wednesday, 8:00 pm</td></tr>
@@ -241,7 +243,7 @@
             <ul>
               <li>Pay online when you order (Apple Pay or card), or at pickup with Zelle, Cash App, or Venmo.</li>
               <li>Unclaimed orders are held until the end of the pickup window.</li>
-              <li>Need to cancel? Let us know by Thursday noon.</li>
+              <li>Need to cancel? Let us know by Wednesday, 8:00 pm.</li>
             </ul>
           </div>
         </div>
@@ -252,7 +254,7 @@
 
   <footer class="pattern-bg">
     <img src="assets/logo-badge-orange.webp" alt="Ollie Approved Sourdough, organic bakery, est. 2026" width="600" height="719" />
-    <p>Pickup Fridays &amp; Saturdays &middot; Order by Wednesday 8 pm</p>
+    <p>Pickup Thursday – Saturday &middot; Order by Wednesday 8 pm</p>
     <p class="license">Georgia Dept. of Agriculture Cottage Food ID #19438833</p>
     <p>&copy; <span id="year"></span> Ollie Approved Sourdough</p>
   </footer>
@@ -260,7 +262,7 @@
   <script>
     // ---- Configuration -----------------------------------------------------
     // Inquiries open the visitor's email app addressed to this inbox.
-    const ORDER_EMAIL = "orders@example.com"; // TODO: replace with the bakery's email
+    const ORDER_EMAIL = "grace@ollie-approved.com"; // bakery order email (switch to hello@ once it exists)
     // Online payments: the Cloudflare worker (worker/index.js) prices the order and starts the Stripe charge
     const PAYMENTS_URL = "https://ollie-payments.grace-chung.workers.dev";
     const STRIPE_KEY = "pk_test_51UkS1dDYuEpiunXKIn74gc1rgTQIV32cEuXQSgWCSCHektELwM3Mwq4V1AmYSyNemNZwyV8gkqgqyOQaF57fpL8n0030BDPREn"; // Stripe publishable key (test mode; swap for pk_live_ to take real payments)
