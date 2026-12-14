@@ -229,6 +229,22 @@
     <p class="dialog-allergen"><strong>Contains:</strong> Wheat (gluten). Made in a kitchen that also handles tree nuts and dairy.</p>
   </dialog>
   <script>
+    // Always open the About page at the top (or at the linked section), even if
+    // Safari tries to restore an old scroll spot or images shift the page while loading.
+    (function () {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      let touched = false;
+      ["wheel", "touchstart", "keydown"].forEach((e) => addEventListener(e, () => { touched = true; }, { once: true, passive: true }));
+      const settle = () => {
+        if (touched) return;
+        const target = location.hash && document.querySelector(location.hash);
+        if (target) target.scrollIntoView({ block: "start" });
+        else window.scrollTo(0, 0);
+      };
+      settle();
+      addEventListener("load", settle);
+      addEventListener("pageshow", (e) => { if (e.persisted) { touched = false; settle(); } });
+    })();
     document.getElementById("year").textContent = new Date().getFullYear();
     // Flavor cards open a pop-up with the full ingredient list
     document.querySelectorAll("[data-flavor]").forEach(btn => btn.addEventListener("click", () =>
