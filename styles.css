@@ -712,3 +712,16 @@ button.extra-card:hover { transform: translateY(-2px); }
 .read-about:hover { color: var(--orange-dark); }
 .read-about span { display: inline-block; transition: transform .15s; }
 .read-about:hover span { transform: translateX(4px); }
+
+/* ---------- About: quick answer under the heading ---------- */
+.about-answer {
+  margin: .9rem auto 0; max-width: none; font-family: var(--display); font-variation-settings: "SOFT" 100;
+  font-weight: 700; font-size: clamp(1.1rem, 2.2vw, 1.45rem); line-height: 1.35; color: var(--olive);
+}
+.about-hero .about-answer { max-width: none; color: var(--olive); font-size: clamp(1.1rem, 2.2vw, 1.45rem); }
+.about-answer span { white-space: nowrap; }
+.about-answer span + span::before { content: "·"; color: var(--orange); margin: 0 .55rem 0 .25rem; }
+@media (max-width: 860px) {
+  .about-answer span { display: block; }
+  .about-answer span + span::before { content: none; }
+}
