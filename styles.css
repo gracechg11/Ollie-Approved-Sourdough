@@ -867,3 +867,24 @@ body.nav-open { overflow: hidden; }
   .basket-count { top: -8px; right: -6px; }
   .menu-board .menu-panel { padding-bottom: 1rem; }
 }
+
+/* Checkout basket: bread is placed by packBasket() in index.html */
+.form-intro .cart-pile { position: absolute; inset: 0; display: block; z-index: 2; }
+.form-intro .cart-pile img { position: absolute; margin: 0; max-width: none; }
+
+/* Phones: the basket is a fifth tab, "Cart", the same size as the others */
+.basket-label { display: none; }
+@media (max-width: 640px) {
+  .size-options .basket {
+    width: auto; height: auto; min-height: 112px; margin: 0; padding: .7rem .3rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem;
+    border: 2px solid transparent; border-radius: 14px 0 0 14px; font: inherit;
+  }
+  .size-options .basket-clip { position: relative; inset: auto; display: block; width: 84px; height: 66px; }
+  .size-options .basket-clip .basket-art { position: absolute; top: 50%; left: 0; width: 100%; transform: translateY(-50%); }
+  .size-options .basket-label {
+    display: block; font-family: var(--display); font-variation-settings: "SOFT" 100; font-weight: 700;
+    font-size: .95rem; line-height: 1.2; color: var(--olive);
+  }
+  .size-options .basket-count { top: .4rem; right: .5rem; }
+}
