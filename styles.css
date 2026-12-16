@@ -727,3 +727,21 @@ button.extra-card:hover { transform: translateY(-2px); }
 }
 
 footer .license { font-size: .8rem; opacity: .8; }
+
+/* ---------- Footer policy link, policies page and 404 ---------- */
+footer .footer-links { margin-top: .6rem; font-size: .85rem; }
+footer .footer-links a { color: var(--orange-dark); }
+.policy-page { padding-block: clamp(2.5rem, 6vw, 4rem); }
+.policy-page .container { max-width: 760px; }
+.policy-page h1 { font-size: clamp(2.2rem, 5.5vw, 3.2rem); text-align: center; }
+.policy-page .updated { text-align: center; color: var(--muted); margin-bottom: 2rem; }
+.policy-page h2 { font-size: 1.6rem; margin-top: 2.5rem; }
+.policy-page ul { padding-left: 1.2rem; }
+.policy-page li { margin-bottom: .4rem; }
+.policy-toc { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; list-style: none; padding: 0 !important; }
+.policy-toc a { display: inline-block; padding: .35rem .9rem; border: 2px solid var(--line); border-radius: 999px; background: #fff; text-decoration: none; }
+.not-found { padding-block: clamp(3rem, 10vw, 6rem); text-align: center; }
+.not-found img { width: min(60vw, 240px); margin: 0 auto 1.5rem; }
+.not-found h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
+.not-found p { color: var(--muted); max-width: 44ch; margin: 0 auto 1.5rem; }
+html:has(.policy-page), html:has(.not-found) { scroll-snap-type: none; }
