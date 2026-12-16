@@ -2,7 +2,12 @@
 // It works out the price itself and asks Stripe to start a card / Apple Pay charge.
 // The Stripe secret key is NOT in this file: add it in Cloudflare as a secret named STRIPE_SECRET_KEY.
 
-const ALLOWED_ORIGINS = ["https://ollieapproved.com", "https://www.ollieapproved.com", "https://gracechg11.github.io"];
+// Both domains stay allowed while the site moves from ollie-approved.com to ollieapproved.com.
+const ALLOWED_ORIGINS = [
+  "https://ollieapproved.com", "https://www.ollieapproved.com",
+  "https://ollie-approved.com", "https://www.ollie-approved.com",
+  "https://gracechg11.github.io",
+];
 
 // Keep in step with PRICES in index.html (dollars)
 const PRICES = {

@@ -6,6 +6,36 @@
   <title>Ollie Approved Sourdough | Organic Bakery</title>
   <meta name="description" content="Ollie Approved Sourdough: small-batch organic sourdough. Pick a mini loaf, a 500g loaf, or a box of 4 or 6 mini loaves and send an order inquiry." />
   <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="canonical" href="https://ollie-approved.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ollie Approved Sourdough" />
+  <meta property="og:title" content="Ollie Approved Sourdough | Organic Bakery" />
+  <meta property="og:description" content="Small-batch sourdough, taste-tested by Ollie. Order online and pick up Thursday to Saturday." />
+  <meta property="og:url" content="https://ollie-approved.com/" />
+  <meta property="og:image" content="https://ollie-approved.com/assets/share-card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ollie Approved Sourdough logo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#CE5724" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Bakery",
+    "name": "Ollie Approved Sourdough",
+    "url": "https://ollie-approved.com/",
+    "logo": "https://ollie-approved.com/assets/favicon.png",
+    "image": "https://ollie-approved.com/assets/share-card.jpg",
+    "description": "Small-batch sourdough with a slow 24-hour ferment, in classic or organic. Order online, pick up Thursday to Saturday.",
+    "address": { "@type": "PostalAddress", "addressRegion": "GA", "addressCountry": "US" },
+    "priceRange": "$",
+    "paymentAccepted": "Credit card, Apple Pay, Zelle, Cash App, Venmo",
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Thursday", "Friday"], "opens": "16:00", "closes": "19:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "12:00" }
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Stand-ins for the brand fonts (brand-font notes are at the top of styles.css). -->
@@ -256,7 +286,7 @@
     <img src="assets/logo-badge-orange.webp" alt="Ollie Approved Sourdough, organic bakery, est. 2026" width="600" height="719" />
     <p>Pickup Thursday – Saturday &middot; Order by Wednesday 8 pm</p>
     <p class="license">Georgia Dept. of Agriculture Cottage Food ID #19438833</p>
-    <p><a href="nutrition.html">Nutrition</a></p>
+    <p class="footer-links"><a href="policies.html">Ordering, allergen &amp; privacy policies</a> &middot; <a href="nutrition.html">Nutrition</a></p>
     <p>&copy; <span id="year"></span> Ollie Approved Sourdough</p>
   </footer>
 
@@ -314,6 +344,25 @@
       document.getElementById("week-label").textContent =
         "Week of " + monday.toLocaleDateString("en-US", { month: "long", day: "numeric" });
       document.getElementById("year").textContent = now.getFullYear();
+    })();
+
+    // ---- Pickup days with dates ------------------------------------------------
+    // Orders close Wednesday 8 pm for that week's Thursday to Saturday pickups;
+    // after that, the menu offers next week's days.
+    (function () {
+      const SLOTS = [[4, "4:00 – 7:00 pm"], [5, "4:00 – 7:00 pm"], [6, "9:00 am – 12:00 pm"]]; // [weekday, hours]
+      const now = new Date(), cutoff = new Date(now);
+      cutoff.setDate(now.getDate() + ((3 - now.getDay() + 7) % 7)); // the coming Wednesday (today if it is Wednesday)
+      cutoff.setHours(20, 0, 0, 0);
+      if (now >= cutoff) cutoff.setDate(cutoff.getDate() + 7);
+      const select = document.getElementById("f-pickup");
+      [...select.options].slice(1).forEach(o => o.remove());
+      SLOTS.forEach(([day, hours]) => {
+        const d = new Date(cutoff); d.setDate(cutoff.getDate() + (day - 3));
+        const label = d.toLocaleDateString("en-US", { weekday: "long" }) + " " +
+          d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " + hours;
+        select.add(new Option(label, label));
+      });
     })();
 
     // ---- Flavor cards: each has a Mini row and a Loaf row ---------------------
