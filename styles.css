@@ -931,9 +931,7 @@ body.nav-open { overflow: hidden; }
 /* The pretzel photo is wider and flatter: sit it a little lower in the bag (Grace's placement) */
 .cart-pile .wrapped .w-bread.pretzel { left: 3.3%; top: 29.8%; width: 87.4%; }
 
-/* Bag and bread each flip at random; the stamp tag always reads the right way */
+/* Bag (with its stamp tag) and bread each flip at random */
 .cart-pile .wrapped .w-flip { position: absolute; inset: 0; }
 .cart-pile .wrapped .w-flip.flipped { transform: scaleX(-1); }
 .cart-pile .wrapped .w-bread.flipped { transform: scaleX(-1); }
-.cart-pile .wrapped .w-tag { left: 54.95%; top: 35.87%; width: 32.5%; }
-.cart-pile .wrapped .w-flip.flipped .w-tag { transform: scaleX(-1); }
