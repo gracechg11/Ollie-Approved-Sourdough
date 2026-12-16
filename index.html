@@ -612,15 +612,15 @@
       const F = BASKET.floor, fw = F.x1 - F.x0, fh = F.y1 - F.y0, cx = (F.x0 + F.x1) / 2, cy = (F.y0 + F.y1) / 2;
       const rand = seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
       for (let scale = 1; scale > .3; scale *= .88) {
-        const r = it => (it.big ? 66 : 42) * scale;
+        const r = it => (it.big ? 99 : 60) * scale;
         // Split into layers by how much floor each layer can hold (less room higher up)
         const layers = [[]]; let used = 0;
         for (const it of [...items].sort((p, q) => (q.big ? 1 : 0) - (p.big ? 1 : 0))) {
-          const L = layers.length - 1, cap = fw * fh * [.72, .5, .34][L], area = Math.PI * r(it) ** 2;
-          if (used + area > cap && layers[L].length) { if (L === 2) { layers.length = 0; break; } layers.push([]); used = 0; }
+          const L = layers.length - 1, cap = fw * fh * [.72, .6, .48, .36][L], area = Math.PI * r(it) ** 2;
+          if (used + area > cap && layers[L].length) { if (L === 3) { layers.length = 0; break; } layers.push([]); used = 0; }
           layers[layers.length - 1].push({ ...it, r: r(it) }); used += area;
         }
-        if (!layers.length) continue; // didn't fit in three layers: shrink everything and try again
+        if (!layers.length) continue; // didn't fit in four layers: shrink everything and try again
 
         const out = [];
         layers.forEach((layer, L) => {
@@ -642,11 +642,11 @@
               below.forEach((p, j) => below.slice(j + 1).forEach(q => {
                 if (Math.hypot(p.x - q.x, p.y - q.y) < p.r + q.r + b.r) dips.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
               }));
-              if (!dips.length) dips.push(...below.map(p => ({ x: p.x, y: p.y })), { x: cx, y: cy });
+              dips.push(...below.map(p => ({ x: p.x, y: p.y - p.r * .3 }), ...below.map(p => ({ x: p.x, y: p.y + p.r * .3 }))));
               const mine = out.filter(o => o.layer === L);
               const score = d => Math.min(999, ...mine.map(o => Math.hypot(o.x - d.x, o.y - d.y) - o.r - b.r)) - .25 * Math.hypot(d.x - cx, d.y - cy);
               const best = dips.reduce((m, d) => score(d) > score(m) ? d : m);
-              b.x = best.x; b.y = best.y;
+              b.x = best.x + (rnd() - .5) * 12; b.y = best.y + (rnd() - .5) * 12;
             }
             out.push(b);
           });
@@ -655,7 +655,7 @@
           const lo = L === 0 ? F : below.reduce((m, p) => ({ x0: Math.min(m.x0, p.x - p.r * .4), x1: Math.max(m.x1, p.x + p.r * .4), y0: Math.min(m.y0, p.y - p.r * .4), y1: Math.max(m.y1, p.y + p.r * .4) }), { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 });
           for (let it = 0; it < 160; it++) {
             layer.forEach((p, j) => layer.slice(j + 1).forEach(q => {
-              const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || .01;
+              let dx = q.x - p.x, dy = q.y - p.y; if (Math.abs(dx) + Math.abs(dy) < .5) { dx = j % 2 ? 1 : -1; dy = .5; } const d = Math.hypot(dx, dy);
               const want = Math.max((p.r + q.r) * (L ? .85 : 1), Math.min(even, (p.r + q.r) * 2.2));
               if (d < want) { const k = (want - d) / d / 2 * .5; p.x -= dx * k; p.y -= dy * k; q.x += dx * k; q.y += dy * k; }
             }));

@@ -888,3 +888,10 @@ body.nav-open { overflow: hidden; }
   }
   .size-options .basket-count { top: .4rem; right: .5rem; }
 }
+
+/* Checkout basket 50% bigger: give it the wider column */
+.form-wrap { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.form-intro .cart-scene { width: min(100%, 630px); }
+@media (max-width: 860px) { .form-wrap { grid-template-columns: 1fr; } .form-intro .cart-scene { width: 100%; } }
+.inquiry, .form-row > .field { min-width: 0; }
+.form-row > .field input, .form-row > .field select { width: 100%; min-width: 0; }
