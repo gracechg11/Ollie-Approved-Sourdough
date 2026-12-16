@@ -938,3 +938,6 @@ body.nav-open { overflow: hidden; }
 .cart-pile .wrapped .w-flip.flipped .w-bread { left: 9.9%; }
 .cart-pile .wrapped .w-flip.flipped .w-bread.pretzel { left: 9.3%; }
 .cart-pile .wrapped .w-bread.flipped { transform: scaleX(-1); }
+/* Regular loaves 5% smaller inside the bag so the bag's edge always shows */
+.cart-pile .wrapped .w-bread:not(.pretzel) { left: 5.8%; top: 29.1%; width: 82.2%; }
+.cart-pile .wrapped .w-flip.flipped .w-bread:not(.pretzel) { left: 12%; }
