@@ -849,3 +849,21 @@ body.nav-open { overflow: hidden; }
   .basket { width: 92px; height: 68px; right: 14px; bottom: 18px; }
   .basket::before { inset: -12px -10px -10px; }
 }
+
+/* Basket, take 3. Computers: smaller, cut off by the menu's bottom edge so it peeks up.
+   Phones: sits in the tab column under Pack, on the page background. */
+.menu-board .menu-panel { padding-bottom: 4.25rem; }
+.basket { right: 34px; bottom: 2px; width: 104px; height: 58px; transform: none; }
+.basket-clip { position: absolute; inset: 0; overflow: hidden; }
+.basket-clip .basket-art { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+.basket-count { top: -10px; right: -12px; }
+@media (max-width: 640px) {
+  .size-options .basket {
+    position: relative; inset: auto; width: 96px; height: 70px; margin: .6rem auto 0;
+    opacity: 1; pointer-events: auto; transform: none;
+  }
+  .size-options .basket::before { display: none; }
+  .size-options .basket-clip { overflow: visible; }
+  .basket-count { top: -8px; right: -6px; }
+  .menu-board .menu-panel { padding-bottom: 1rem; }
+}

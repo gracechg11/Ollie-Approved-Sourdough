@@ -127,7 +127,7 @@
           </div>
           <div class="menu-panels">
           <button type="button" class="basket" id="basket" aria-label="Your basket is empty. Go to checkout.">
-            <img class="basket-art" src="assets/basket-side.webp" alt="" width="480" height="350" />
+            <span class="basket-clip"><img class="basket-art" src="assets/basket-side.webp" alt="" width="480" height="350" /></span>
             <span class="basket-count" id="basket-count" aria-hidden="true">0</span>
           </button>
           <!-- Panel: single mini loaf -->
@@ -546,6 +546,10 @@
       basket.animate([{ transform: "scale(1)" }, { transform: "scale(1.15) rotate(-4deg)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
     }
     basket.addEventListener("click", () => document.getElementById("order").scrollIntoView({ behavior: "smooth" }));
+    // Phones: the basket sits under the tabs. Computers: it peeks up from the bottom of the menu.
+    const phoneMq = matchMedia("(max-width: 640px)");
+    const placeBasket = () => (phoneMq.matches ? document.querySelector(".menu-board .size-options") : document.querySelector(".menu-panels")).append(basket);
+    phoneMq.addEventListener("change", placeBasket); placeBasket();
     // On phones the basket floats in the corner while the menu is on screen
     new IntersectionObserver(([e]) => basket.classList.toggle("in-view", e.isIntersecting), { threshold: 0 })
       .observe(document.querySelector(".menu-board"));
