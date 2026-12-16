@@ -832,3 +832,20 @@ body.nav-open { overflow: hidden; }
   .menu-board .product-photo { width: 118px; }
   .menu-board .product-name { font-size: 1.05rem; }
 }
+
+/* Grace's hand-drawn baskets: side view on the menu, top view at checkout */
+.basket { width: 132px; height: 96px; right: -18px; bottom: -40px; }
+.basket-art { width: 100%; height: 100%; object-fit: contain; }
+.basket-count { top: -6px; right: -4px; }
+.form-intro .cart-scene { width: min(100%, 420px); }
+.form-intro img.cart-art { width: 100%; margin: 0; }
+.cart-pile {
+  left: 17%; right: 17%; top: 17%; bottom: 17%;
+  flex-wrap: wrap; align-content: center; align-items: center; gap: 0;
+}
+.form-intro .cart-pile img { width: 36%; margin: -5% -4%; }
+.form-intro .cart-pile img.small { width: 24%; }
+@media (max-width: 640px) {
+  .basket { width: 92px; height: 68px; right: 14px; bottom: 18px; }
+  .basket::before { inset: -12px -10px -10px; }
+}
