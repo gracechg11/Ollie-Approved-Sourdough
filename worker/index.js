@@ -15,6 +15,7 @@ const PRICES = {
   loafOrganic: 2,
   mini: 3, miniFlavored: 1, miniOrganic: 0.5,
   box: { 4: 10, 6: 14 }, boxOrganic: { 4: 2, 6: 3 },
+  treat: 4, // sweet treat, same price classic or organic
 };
 const NAMES = { pretzel: "Pretzel Bun", classic: "Classic Loaf", "honey-walnut": "Honey Walnut", "blueberry-lemon": "Blueberry Lemon" };
 const FLAVORED = ["honey-walnut", "blueberry-lemon"];
@@ -43,6 +44,8 @@ function priceOrder(o) {
     total += PRICES.box[size] + (organic ? PRICES.boxOrganic[size] : 0);
     lines.push(`Box of ${size}: ` + items.map(([id, n]) => `${n} x ${NAMES[id]}`).join(", "));
   }
+  const treats = int(o.treat?.qty, 6);
+  if (treats) { total += PRICES.treat * treats; lines.push(`${treats} x Sweet treat`); }
   if (!lines.length) throw new Error("Your order is empty.");
   return { cents: Math.round(total * 100), lines: [`Ingredients: ${organic ? "Organic" : "Classic"}`, ...lines] };
 }
