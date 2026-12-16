@@ -727,3 +727,18 @@ button.extra-card:hover { transform: translateY(-2px); }
 }
 
 footer .license { font-size: .8rem; opacity: .8; }
+
+/* Nutrition page */
+.nutrition-section { padding-block: clamp(3rem, 8vw, 5rem); }
+.nutrition-section h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
+.nutrition-table { min-width: 560px; }
+.nutrition-table thead th:not(:first-child), .nutrition-table td { text-align: center; }
+.nutrition-table tbody th { width: 26%; }
+.nutrition-note { max-width: 62ch; margin: 1.2rem auto 0; color: var(--muted); font-size: .93rem; text-align: center; }
+footer a { color: inherit; }
+@media (max-width: 640px) {
+  .nutrition-table { min-width: 0; font-size: .8rem; }
+  .nutrition-table th, .nutrition-table td { padding: .6rem .35rem; }
+  .nutrition-table thead th { font-size: .82rem; line-height: 1.15; }
+  .nutrition-table tbody th { width: 30%; padding-left: .7rem; }
+}
