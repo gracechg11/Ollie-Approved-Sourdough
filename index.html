@@ -608,22 +608,28 @@
 
     // ---- Checkout cart: one picture per bread, big loaves bigger ----------------
     function renderCart() {
-      const photoOf = id => PRODUCTS.find(p => p.id === id).photo, pics = [];
+      const photoOf = id => PRODUCTS.find(p => p.id === id).photo, pics = [], minis = [];
       PRODUCTS.forEach(p => { for (let i = 0; i < state.loaf[p.id]; i++) pics.push({ src: p.photo, big: true }); });
-      for (let i = 0; i < state.mini.qty; i++) pics.push({ src: state.mini.pref === "any" ? "assets/bread-mock-loaf.webp" : photoOf(state.mini.pref) });
-      PRODUCTS.forEach(p => { for (let i = 0; i < state.box.items[p.id]; i++) pics.push({ src: p.photo }); });
-      for (let i = 0; i < state.treat.qty; i++) pics.push({ src: "assets/bread-pretzel-bun.webp" });
-      // The picture shows every big loaf but at most 3 minis (the list has the full count)
-      let minis = 0;
-      const placed = packBasket(pics.filter(p => p.big || ++minis <= 3));
+      for (let i = 0; i < state.mini.qty; i++) minis.push({ src: state.mini.pref === "any" ? "assets/bread-mock-loaf.webp" : photoOf(state.mini.pref) });
+      PRODUCTS.forEach(p => { for (let i = 0; i < state.box.items[p.id]; i++) minis.push({ src: p.photo }); });
+      for (let i = 0; i < state.treat.qty; i++) pics.push({ src: "assets/bread-pretzel-bun.webp", treat: true });
+      // Up to 3 minis lie loose in the basket. More than that come in a kraft bakery box
+      // that sits flat on the basket floor, with the loaves stacked on top of it.
+      const boxed = minis.length > 3;
+      const loose = boxed ? pics : [...pics.filter(p => p.big), ...minis, ...pics.filter(p => !p.big)];
+      const placed = packBasket(loose.filter(p => p.big || !boxed || p.treat).slice(0, 40));
+      const lift = boxed ? 1 : 0; // bread on the box sits one layer higher
+      placed.forEach(b => b.layer += lift);
       const top = Math.max(0, ...placed.map(b => b.layer));
+      const boxHtml = boxed ? `<div class="pastry-box" style="z-index:50"><div class="pastry-window" style="--cols:${Math.min(minis.length, 6) <= 4 ? 2 : 3}">${
+        minis.slice(0, 6).map((m, i) => `<img src="${m.src}" alt="" style="--r:${(i * 47 % 40) - 20}deg" />`).join("")}</div></div>` : "";
       const pileHtml = placed.map(b =>
         `<img src="${b.src}" alt="" style="left:${(b.x / BASKET.w * 100).toFixed(2)}%;top:${(b.y / BASKET.h * 100).toFixed(2)}%;` +
         `width:${(b.r * 2.05 / BASKET.w * 100).toFixed(2)}%;z-index:${b.layer * 100 + Math.round(b.y / 10)};` +
         `transform:translate(-50%,-50%) rotate(${b.rot}deg) scale(${1 + .07 * b.layer});` +
         `filter:brightness(${(1 - .07 * (top - b.layer)).toFixed(2)})" />`).join("");
-      document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);
-      document.getElementById("cart-empty").hidden = pics.length > 0;
+      document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = boxHtml + pileHtml);
+      document.getElementById("cart-empty").hidden = pics.length + minis.length > 0;
 
       // Cart panel list: each line with − / + (a box can only be removed whole)
       const rows = [];
