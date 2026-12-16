@@ -126,6 +126,19 @@
             </button>
           </div>
           <div class="menu-panels">
+          <button type="button" class="basket" id="basket" aria-label="Your basket is empty. Go to checkout.">
+            <svg class="basket-art" viewBox="0 0 120 100" aria-hidden="true">
+              <defs><clipPath id="basket-body"><path d="M12 46H108L97 92H23Z" /></clipPath></defs>
+              <path d="M28 46C30 14 90 14 92 46" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+              <path d="M12 46H108L97 92H23Z" fill="#F3EEE0" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+              <g clip-path="url(#basket-body)" stroke="currentColor" stroke-width="2" opacity=".75">
+                <path d="M0 50L50 100M15 45L65 95M30 45L80 95M45 45L95 95M60 45L110 95M75 45L120 90M90 45L120 75M-10 60L30 100" />
+                <path d="M120 50L70 100M105 45L55 95M90 45L40 95M75 45L25 95M60 45L10 95M45 45L0 90M30 45L0 75M130 60L90 100" />
+              </g>
+              <rect x="8" y="41" width="104" height="9" rx="4.5" fill="#F3EEE0" stroke="currentColor" stroke-width="4" />
+            </svg>
+            <span class="basket-count" id="basket-count" aria-hidden="true">0</span>
+          </button>
           <!-- Panel: single mini loaf -->
           <div class="menu-panel" id="panel-mini" hidden>
             <div class="mini-card">
@@ -228,7 +241,7 @@
             <ul id="summary-list"><li class="empty">Nothing yet. Pick a size above to start.</li></ul>
             <p class="summary-total" id="summary-total" hidden></p>
           </div>
-          <a class="btn" href="#order" id="to-form">Continue to your details</a>
+          <a class="btn" href="#order" id="to-form">Go to checkout</a>
         </div>
       </div>
     </section>
@@ -239,7 +252,22 @@
         <div class="form-intro">
           <h2 id="order-title" class="lettered"><img src="assets/title-place-order.webp" alt="Place your order!" width="1000" height="109" /></h2>
           <p>Pay online with Apple Pay or card and your order is in. We'll email your receipt and the pickup address.</p>
-          <img src="assets/logo-mascot-orange.webp" alt="Ollie the dog hugging a loaf of bread" width="282" height="288" />
+          <div class="cart-scene" aria-hidden="true">
+            <div class="cart-pile" id="cart-pile"></div>
+            <svg class="cart-art" viewBox="0 0 300 220">
+              <defs><clipPath id="cart-body"><path d="M58 60H284L262 146H80Z" /></clipPath></defs>
+              <path d="M8 30H40L80 146" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M58 60H284L262 146H80Z" fill="#F3EEE0" stroke="currentColor" stroke-width="6" stroke-linejoin="round" />
+              <g clip-path="url(#cart-body)" stroke="currentColor" stroke-width="3" opacity=".7">
+                <path d="M100 55L112 150M140 55L146 150M180 55L180 150M220 55L214 150M260 55L248 150" />
+                <path d="M50 88H290M50 117H290" />
+              </g>
+              <path d="M80 146L90 172H252" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="108" cy="192" r="15" fill="#F3EEE0" stroke="currentColor" stroke-width="6" />
+              <circle cx="232" cy="192" r="15" fill="#F3EEE0" stroke="currentColor" stroke-width="6" />
+            </svg>
+            <p class="cart-empty" id="cart-empty">Your cart is empty. <a href="#hungry">Pick some bread</a>.</p>
+          </div>
           <hr class="intro-divider" />
           <a class="special-link lettered-link" href="about.html"><img src="assets/title-wait-special.webp" alt="Wait, what makes our bread special?" width="1000" height="181" /></a>
           <a class="read-about" href="about.html">Read about us <span aria-hidden="true">→</span></a>
@@ -470,9 +498,9 @@
           </div>`;
         card.querySelector(".product-name").textContent = p.name;
         card.querySelector(".product-desc").textContent = p.desc;
-        card.querySelector(".product-add").addEventListener("click", () => change(group, p.id, 1));
+        card.querySelector(".product-add").addEventListener("click", () => addAndFly(() => change(group, p.id, 1), card.querySelector(".product-photo img")));
         card.querySelectorAll("[data-step]").forEach(b =>
-          b.addEventListener("click", () => change(group, p.id, +b.dataset.step)));
+          b.addEventListener("click", () => addAndFly(() => change(group, p.id, +b.dataset.step), card.querySelector(".product-photo img"))));
         grid.append(card);
       });
     }
@@ -494,19 +522,53 @@
     miniPref.innerHTML = `<option value="any">Any flavor</option>` +
       PRODUCTS.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
     miniPref.addEventListener("change", () => { state.mini.pref = miniPref.value; render(); });
-    document.querySelectorAll("[data-mini]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-mini]").forEach(b => b.addEventListener("click", () => addAndFly(() => {
       state.mini.qty = Math.min(LOAF_MAX, Math.max(0, state.mini.qty + +b.dataset.mini));
       render();
-    }));
+    }, document.querySelector("#panel-mini .product-photo img"))));
 
     // Sweet treat controls
     document.getElementById("treat-name").textContent = TREAT.name;
     document.getElementById("treat-desc").textContent = TREAT.desc;
     document.querySelectorAll(".treat-price").forEach(el => el.textContent = money(PRICES.treat));
-    document.querySelectorAll("[data-treat]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-treat]").forEach(b => b.addEventListener("click", () => addAndFly(() => {
       state.treat.qty = Math.min(TREAT.max, Math.max(0, state.treat.qty + +b.dataset.treat));
       render();
-    }));
+    }, document.querySelector("#panel-treat .product-photo img"))));
+
+    // ---- Basket: each added bread flies into it -----------------------------------
+    const itemCount = () => state.mini.qty + state.treat.qty + boxCount() +
+      Object.values(state.loaf).reduce((a, b) => a + b, 0);
+    const basket = document.getElementById("basket");
+    function addAndFly(add, img) {
+      const before = itemCount();
+      add();
+      if (itemCount() > before && img) fly(img);
+    }
+    function fly(img) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return bump();
+      const from = img.getBoundingClientRect(), to = basket.getBoundingClientRect();
+      if (!from.width || !to.width) return bump();
+      const ghost = img.cloneNode();
+      ghost.className = "flying-bread";
+      Object.assign(ghost.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" });
+      document.body.append(ghost);
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height * .45 - (from.top + from.height / 2);
+      const s = Math.max(.18, Math.min(.5, 44 / from.width));
+      ghost.animate([
+        { transform: "translate(0,0) scale(1) rotate(0)", opacity: 1 },
+        { transform: `translate(${dx * .55}px, ${dy * .55 - 90}px) scale(${(1 + s) / 2}) rotate(-25deg)`, opacity: 1, offset: .55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(-40deg)`, opacity: .2 }
+      ], { duration: 650, easing: "cubic-bezier(.45,.05,.55,.95)" }).onfinish = () => { ghost.remove(); bump(); };
+    }
+    function bump() {
+      basket.animate([{ transform: "scale(1)" }, { transform: "scale(1.15) rotate(-4deg)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+    }
+    basket.addEventListener("click", () => document.getElementById("order").scrollIntoView({ behavior: "smooth" }));
+    // On phones the basket floats in the corner while the menu is on screen
+    new IntersectionObserver(([e]) => basket.classList.toggle("in-view", e.isIntersecting), { threshold: 0 })
+      .observe(document.querySelector(".menu-board"));
 
     // Box size
     const boxOpts = document.querySelectorAll(".box-size-opt");
@@ -536,6 +598,19 @@
     // Classic / organic choice
     document.querySelectorAll('input[name="recipe"]').forEach(r =>
       r.addEventListener("change", () => { state.recipe = r.value; render(); }));
+
+    // ---- Checkout cart: one picture per bread, big loaves bigger ----------------
+    function renderCart() {
+      const photoOf = id => PRODUCTS.find(p => p.id === id).photo, pics = [];
+      PRODUCTS.forEach(p => { for (let i = 0; i < state.loaf[p.id]; i++) pics.push([p.photo, "big"]); });
+      for (let i = 0; i < state.mini.qty; i++) pics.push([state.mini.pref === "any" ? "assets/bread-mock-loaf.webp" : photoOf(state.mini.pref), "small"]);
+      PRODUCTS.forEach(p => { for (let i = 0; i < state.box.items[p.id]; i++) pics.push([p.photo, "small"]); });
+      for (let i = 0; i < state.treat.qty; i++) pics.push(["assets/bread-pretzel-bun.webp", "small"]);
+      const shown = pics.slice(0, 14);
+      document.getElementById("cart-pile").innerHTML = shown.map(([src, size], i) =>
+        `<img class="${size}" src="${src}" alt="" style="--r:${(i * 37 % 30) - 15}deg" />`).join("");
+      document.getElementById("cart-empty").hidden = pics.length > 0;
+    }
 
     // ---- Render --------------------------------------------------------------
     function orderItems() {
@@ -601,6 +676,13 @@
       document.getElementById("mini-qty").textContent = state.mini.qty;
       const [mMinus, mPlus] = document.querySelectorAll("[data-mini]");
       mMinus.disabled = state.mini.qty === 0; mPlus.disabled = state.mini.qty >= LOAF_MAX;
+
+      // Basket count and the bread sitting in the checkout cart
+      const count = itemCount();
+      document.getElementById("basket-count").textContent = count;
+      basket.classList.toggle("has-items", count > 0);
+      basket.setAttribute("aria-label", count ? `${count} item${count > 1 ? "s" : ""} in your basket. Go to checkout.` : "Your basket is empty. Go to checkout.");
+      renderCart();
 
       document.getElementById("treat-qty").textContent = state.treat.qty;
       const [tMinus, tPlus] = document.querySelectorAll("[data-treat]");

@@ -747,3 +747,66 @@ body.nav-open { overflow: hidden; }
 
 /* Let the tab rail stay put while the menu scrolls (overflow: hidden would stop it) */
 #hungry.pattern-bg { overflow: clip; }
+
+/* =====================================================================
+   Plain bread buttons: no shadows, no tan boxes. Tap the bread to add it.
+   ===================================================================== */
+.size-art img, .size-art .cluster img, .product-photo img, .box-art img,
+.mini-card .product-photo img, .flavor .product-photo img { filter: none !important; }
+
+.menu-board .menu-panel { background: var(--cream); }
+.product, .product.selected, .mini-card, .box-size-opt, .box-size-opt:hover {
+  background: none; border-color: transparent; box-shadow: none;
+}
+.product.selected { border-color: transparent; }
+.product-add { padding: .4rem .4rem .2rem; }
+.product-add:active .product-photo { transform: scale(.94); }
+.product-photo { width: min(100%, 170px); }
+.box-size-opt { border: 2px solid transparent; border-radius: 14px; }
+.box-size-opt:hover { transform: translateY(-2px); }
+.box-size-opt[aria-checked="true"] { border-color: var(--orange); box-shadow: none; }
+.stepper { padding: 0 .4rem .4rem; }
+.product.selected .product-cta { display: none; }
+.qty-badge { top: .2rem; right: .6rem; }
+
+/* Tabs: pictures only on the tabs you're not on, no tan boxes */
+.menu-board .size-btn { background: none; box-shadow: none; border-color: transparent; }
+.menu-board .size-btn:hover { background: none; box-shadow: none; border-color: transparent; }
+.menu-board .size-btn[aria-expanded="true"] { background: var(--cream); border-color: var(--orange); border-right-color: var(--cream); }
+
+/* ---------- Basket the bread flies into ---------- */
+.menu-panels { position: relative; }
+.menu-board .menu-panel { padding-bottom: 4.5rem; }
+.basket {
+  position: absolute; right: -14px; bottom: -34px; z-index: 5; width: 112px; height: 94px;
+  padding: 0; border: 0; background: none; color: var(--olive); cursor: pointer;
+}
+.basket-art { width: 100%; height: 100%; display: block; overflow: visible; }
+.basket-count {
+  position: absolute; top: 2px; right: 2px; min-width: 1.9rem; height: 1.9rem; padding: 0 .4rem;
+  border-radius: 999px; background: var(--orange); color: var(--cream); font-weight: 700; font-size: .95rem;
+  display: grid; place-items: center; transform: scale(0); transition: transform .2s cubic-bezier(.3,1.6,.6,1);
+}
+.basket.has-items .basket-count { transform: scale(1); }
+.flying-bread { position: fixed; z-index: 90; pointer-events: none; object-fit: contain; transform-origin: center; }
+@media (max-width: 640px) {
+  .basket { position: fixed; right: 14px; bottom: 16px; width: 78px; height: 66px; opacity: 0; pointer-events: none; transform: translateY(20px); transition: opacity .2s, transform .2s; }
+  .basket.in-view { opacity: 1; pointer-events: auto; transform: none; }
+  .basket::before { content: ""; position: absolute; inset: -10px -8px -6px; z-index: -1; border-radius: 50%; background: rgba(250,248,239,.92); box-shadow: 0 4px 16px rgba(43,50,16,.18); }
+  .basket-count { min-width: 1.6rem; height: 1.6rem; font-size: .8rem; top: -4px; right: -4px; }
+  .menu-board .menu-panel { padding-bottom: 1rem; }
+}
+
+/* ---------- Checkout: the bread you picked sits in a cart ---------- */
+.form-intro .cart-scene { position: relative; width: min(100%, 380px); margin: 1.5rem 0 .5rem; color: var(--olive); }
+.cart-art { width: 100%; display: block; position: relative; z-index: 1; }
+.cart-pile {
+  position: absolute; z-index: 2; left: 20%; right: 6%; bottom: 66%; min-height: 10px;
+  display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 0 2px;
+}
+.cart-pile img { width: 27%; margin: 0 -4% -7%; transform: rotate(var(--r, 0deg)); }
+.cart-pile img.small { width: 17%; }
+.cart-empty { margin: .4rem 0 0; color: var(--muted); font-size: .95rem; }
+@media (max-width: 860px) {
+  .form-intro .cart-scene { margin-inline: auto; width: min(80%, 320px); }
+}
