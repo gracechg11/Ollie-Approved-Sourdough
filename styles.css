@@ -950,3 +950,4 @@ body.nav-open { overflow: hidden; }
 .cart-pile .wrapped { position: absolute; aspect-ratio: 480 / 571; transform-origin: 50% 50%; }
 .cart-pile img.loose { position: absolute; margin: 0; max-width: none; z-index: 5; }
 .cart-pile:empty { aspect-ratio: auto; height: 0; }
+.size-btn[hidden] { display: none !important; }
