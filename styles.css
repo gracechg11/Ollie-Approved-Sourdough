@@ -941,3 +941,12 @@ body.nav-open { overflow: hidden; }
 /* Regular loaves 5% smaller inside the bag so the bag's edge always shows */
 .cart-pile .wrapped .w-bread:not(.pretzel) { left: 5.8%; top: 29.1%; width: 82.2%; }
 .cart-pile .wrapped .w-flip.flipped .w-bread:not(.pretzel) { left: 12%; }
+
+/* =====================================================================
+   Order picture: wrapped loaves in a row (no basket)
+   ===================================================================== */
+.form-intro .cart-scene, .cart-scene.small-scene { width: min(100%, 560px); }
+.cart-pile, .form-intro .cart-pile, .small-scene .cart-pile { position: relative !important; inset: auto !important; width: 100%; aspect-ratio: 1.45; display: block; }
+.cart-pile .wrapped { position: absolute; aspect-ratio: 480 / 571; transform-origin: 50% 50%; }
+.cart-pile img.loose { position: absolute; margin: 0; max-width: none; z-index: 5; }
+.cart-pile:empty { aspect-ratio: auto; height: 0; }

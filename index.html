@@ -135,7 +135,6 @@
           <div class="menu-panel cart-panel" id="panel-cart" hidden>
             <div class="panel-head"><h3>Your cart</h3></div>
             <div class="cart-scene small-scene" aria-hidden="true">
-              <img class="cart-art" src="assets/basket-top.webp" alt="" width="640" height="474" />
               <div class="cart-pile"></div>
             </div>
             <ul class="cart-list" id="cart-list"></ul>
@@ -258,8 +257,7 @@
           <p>Pay online with Apple Pay or card and your order is in. We'll email your receipt and the pickup address.</p>
           <div class="cart-scene" aria-hidden="true">
             <div class="cart-pile"></div>
-            <img class="cart-art" src="assets/basket-top.webp" alt="" width="640" height="474" />
-            <p class="cart-empty" id="cart-empty">Your basket is empty. <a href="#hungry">Pick some bread</a>.</p>
+            <p class="cart-empty" id="cart-empty">Nothing here yet. <a href="#hungry">Pick some bread</a>.</p>
           </div>
           <hr class="intro-divider" />
           <a class="special-link lettered-link" href="about.html"><img src="assets/title-wait-special.webp" alt="Wait, what makes our bread special?" width="1000" height="181" /></a>
@@ -613,21 +611,9 @@
       for (let i = 0; i < state.mini.qty; i++) minis.push({ src: state.mini.pref === "any" ? "assets/bread-mock-loaf.webp" : photoOf(state.mini.pref) });
       PRODUCTS.forEach(p => { for (let i = 0; i < state.box.items[p.id]; i++) minis.push({ src: p.photo }); });
       for (let i = 0; i < state.treat.qty; i++) pics.push({ src: "assets/bread-pretzel-bun.webp", treat: true });
-      // Big loaves come wrapped in a tied bag; at most 3 minis are shown (the list has the full count)
-      const placed = packBasket([...pics.filter(p => p.big), ...minis.slice(0, 3), ...pics.filter(p => !p.big)].slice(0, 40));
-      const top = Math.max(0, ...placed.map(b => b.layer));
-      const pileHtml = placed.map(b => {
-        const pos = `left:${(b.x / BASKET.w * 100).toFixed(2)}%;top:${(b.y / BASKET.h * 100).toFixed(2)}%;z-index:${b.layer * 100 + Math.round(b.y / 10)};` +
-          `filter:brightness(${(1 - .07 * (top - b.layer)).toFixed(2)});`;
-        const turn = `rotate(${b.rot}deg) scale(${1 + .07 * b.layer})`;
-        // wrapped: the bag drawing is wider than the loaf (loaf = 86.5% of its width), centered on the loaf
-        return b.big
-          ? `<span class="wrapped" style="${pos}width:${(b.r * 2.05 / .865 / BASKET.w * 100).toFixed(2)}%;transform:translate(-46.9%,-61.7%) ${turn}">` +
-            `<span class="w-flip${b.flipBag ? " flipped" : ""}"><img class="w-fill" src="assets/bread-wrap-fill.webp" alt="" />` +
-            `<img class="w-bread${b.src.includes("pretzel") ? " pretzel" : ""}${b.flipBread ? " flipped" : ""}" src="${b.src}" alt="" />` +
-            `<img class="w-wrap" src="assets/bread-wrap${b.flipBag ? "-flipped" : ""}.webp" alt="" /></span></span>`
-          : `<img src="${b.src}" alt="" style="${pos}width:${(b.r * 2.05 / BASKET.w * 100).toFixed(2)}%;transform:translate(-50%,-50%) ${turn}" />`;
-      }).join("");
+      // Loaves come wrapped in Grace's tied bag and stand in a row (two staggered rows past 3);
+      // up to 3 minis and the sweet treat sit unwrapped in front. The list has the full count.
+      const pileHtml = arrangeOrder(pics.filter(p => p.big).slice(0, 6), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)]);
       document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);
       document.getElementById("cart-empty").hidden = pics.length + minis.length > 0;
 
@@ -657,6 +643,37 @@
       if (kind === "box") Object.keys(state.box.items).forEach(k => state.box.items[k] = 0);
       render();
     });
+
+    // ---- Order picture: wrapped loaves in a row, minis in front -----------------------
+    // Positions are % of a 1.45:1 scene (100 wide, 69 tall). Turns and flips come from a
+    // fixed seed, so the same order always looks the same but each loaf sits a little differently.
+    function arrangeOrder(loaves, smalls) {
+      const H = 100 / 1.45, out = [];
+      const rnd = (i, k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233 + loaves.length * 3.7) * 43758.5453; return x - Math.floor(x); };
+      const spread = (n, w, lo = 2, hi = 98) => n === 1 ? [50] : Array.from({ length: n }, (_, i) => lo + w / 2 + (hi - lo - w) * i / (n - 1));
+      const n = loaves.length;
+      let spots = [];
+      if (n && n <= 4) {
+        const w = [0, 54, 46, 36, 28][n], ys = { 1: [33], 2: [36, 34], 3: [38, 32, 38], 4: [36, 32, 37, 33] }[n];
+        spread(n, w, n === 1 ? 0 : 4, n === 1 ? 100 : 96).forEach((x, i) => spots.push({ x, y: ys[i], w, z: n === 3 && i === 1 ? 2 : 1 }));
+      } else if (n) {
+        const back = 3, front = n - back, w = 27;
+        spread(back, w, 4, 96).forEach(x => spots.push({ x, y: 25, w, z: 1 }));
+        (front === 2 ? [34, 66] : [22, 50, 78]).forEach(x => spots.push({ x, y: 47, w, z: 2 }));
+      }
+      loaves.forEach((b, i) => {
+        const s = spots[i], flipBag = rnd(i, 1) < .5, flipBread = rnd(i, 2) < .5, rot = Math.round(rnd(i, 3) * 16 - 8);
+        out.push(`<span class="wrapped" style="left:${s.x}%;top:${(s.y / H * 100).toFixed(2)}%;width:${s.w}%;z-index:${s.z};transform:translate(-50%,-50%) rotate(${rot}deg)">` +
+          `<span class="w-flip${flipBag ? " flipped" : ""}"><img class="w-fill" src="assets/bread-wrap-fill.webp" alt="" />` +
+          `<img class="w-bread${b.src.includes("pretzel") ? " pretzel" : ""}${flipBread ? " flipped" : ""}" src="${b.src}" alt="" />` +
+          `<img class="w-wrap" src="assets/bread-wrap${flipBag ? "-flipped" : ""}.webp" alt="" /></span></span>`);
+      });
+      const sw = n ? 15 : 24, sy = n ? 58 : 36;
+      spread(smalls.length, sw, n ? 50 - smalls.length * 9 : 50 - smalls.length * 13, n ? 50 + smalls.length * 9 : 50 + smalls.length * 13)
+        .forEach((x, i) => out.push(`<img class="loose" src="${smalls[i].src}" alt="" style="left:${x}%;top:${((sy + (i % 2) * 2) / H * 100).toFixed(2)}%;width:${sw}%;` +
+          `transform:translate(-50%,-50%) rotate(${Math.round(rnd(i, 5) * 30 - 15)}deg)${rnd(i, 6) < .5 ? " scaleX(-1)" : ""}" />`));
+      return out.join("");
+    }
 
     // ---- Basket packing ----------------------------------------------------------
     // Seen from above. Heavy loaves go in first and spread evenly over the basket
