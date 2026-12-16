@@ -928,3 +928,5 @@ body.nav-open { overflow: hidden; }
 .cart-pile .wrapped img { position: absolute; margin: 0; max-width: none; transform: none; }
 .cart-pile .wrapped .w-bread { left: 3.6%; top: 27.4%; width: 86.5%; }
 .cart-pile .wrapped .w-wrap, .cart-pile .wrapped .w-fill { left: 0; top: 0; width: 100%; height: 100%; }
+/* The pretzel photo is wider and flatter: sit it a little lower in the bag (Grace's placement) */
+.cart-pile .wrapped .w-bread.pretzel { left: 3.3%; top: 29.8%; width: 87.4%; }
