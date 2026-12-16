@@ -810,3 +810,25 @@ body.nav-open { overflow: hidden; }
 @media (max-width: 860px) {
   .form-intro .cart-scene { margin-inline: auto; width: min(80%, 320px); }
 }
+
+/* Phones: bigger tabs, and a tab column closer in width to the bread column */
+@media (max-width: 640px) {
+  .menu-board { grid-template-columns: 112px minmax(0, 1fr); margin-inline: -.6rem; }
+  .menu-board .size-options { gap: .7rem; padding-top: .9rem; }
+  .menu-board .size-btn { min-height: 112px; padding: .7rem .3rem; border-radius: 14px 0 0 14px; }
+  .menu-board .size-art { height: 66px; }
+  .menu-board .size-art .s { width: 50px; }
+  .menu-board .size-art .m { width: 74px; }
+  .menu-board .size-art .t { width: 60px; }
+  .menu-board .size-art .cluster { grid-template-columns: repeat(3, 24px); gap: 2px; }
+  .menu-board .size-art .cluster img { width: 24px; }
+  .menu-board .size-title { font-size: .95rem; }
+  .menu-board .chip { font-size: .58rem; padding: .1rem .45rem; }
+  .menu-board .size-btn[aria-expanded="true"] { min-height: 112px; padding-block: 1rem; }
+  .menu-board .size-btn[aria-expanded="true"] .size-title { font-size: 1.1rem; }
+  .menu-board .size-btn[aria-expanded="true"] .size-sub { font-size: .72rem; }
+  .menu-board .menu-panel { padding: .9rem .6rem; }
+  .menu-board .panel-head p { display: none; }
+  .menu-board .product-photo { width: 118px; }
+  .menu-board .product-name { font-size: 1.05rem; }
+}
