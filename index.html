@@ -625,7 +625,7 @@
           ? `<span class="wrapped" style="${pos}width:${(b.r * 2.05 / .865 / BASKET.w * 100).toFixed(2)}%;transform:translate(-46.9%,-61.7%) ${turn}">` +
             `<span class="w-flip${b.flipBag ? " flipped" : ""}"><img class="w-fill" src="assets/bread-wrap-fill.webp" alt="" />` +
             `<img class="w-bread${b.src.includes("pretzel") ? " pretzel" : ""}${b.flipBread ? " flipped" : ""}" src="${b.src}" alt="" />` +
-            `<img class="w-wrap" src="assets/bread-wrap.webp" alt="" /></span></span>`
+            `<img class="w-wrap" src="assets/bread-wrap${b.flipBag ? "-flipped" : ""}.webp" alt="" /></span></span>`
           : `<img src="${b.src}" alt="" style="${pos}width:${(b.r * 2.05 / BASKET.w * 100).toFixed(2)}%;transform:translate(-50%,-50%) ${turn}" />`;
       }).join("");
       document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);

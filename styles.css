@@ -933,5 +933,8 @@ body.nav-open { overflow: hidden; }
 
 /* Bag (with its stamp tag) and bread each flip at random */
 .cart-pile .wrapped .w-flip { position: absolute; inset: 0; }
-.cart-pile .wrapped .w-flip.flipped { transform: scaleX(-1); }
+/* Flipped bags use Grace's mirrored drawing (stamp still reads right); the fill mirrors and the loaf moves to match */
+.cart-pile .wrapped .w-flip.flipped .w-fill { transform: scaleX(-1); }
+.cart-pile .wrapped .w-flip.flipped .w-bread { left: 9.9%; }
+.cart-pile .wrapped .w-flip.flipped .w-bread.pretzel { left: 9.3%; }
 .cart-pile .wrapped .w-bread.flipped { transform: scaleX(-1); }
