@@ -84,122 +84,126 @@
         <div class="section-head">
           <span class="eyebrow" id="week-label">This week's bake</span>
           <h2 id="hungry-title" class="lettered"><img src="assets/title-how-hungry.webp" alt="How hungry are you?" width="1300" height="138" /></h2>
-          <p>This week&rsquo;s loaves are below. Tap another size to switch.</p>
+          <p>This week&rsquo;s loaves are below. Tap a tab to see minis, treats or packs.</p>
         </div>
 
-        <div class="size-options">
-          <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-mini" data-panel="mini">
-            <div class="size-art"><img class="s" src="assets/bread-mock-loaf.webp" alt="" /></div>
-            <div>
-              <span class="size-title">Mini loaf</span>
-              <span class="size-sub">100g &middot; from $3</span>
-            </div>
-          </button>
-          <button class="size-btn" type="button" aria-expanded="true" aria-controls="panel-loaf" data-panel="loaf">
-            <div class="size-art"><img class="m" src="assets/bread-mock-loaf.webp" alt="" /></div>
-            <div>
-              <span class="size-title">Loaf</span>
-              <span class="size-sub">500g &middot; from $8</span>
-            </div>
-          </button>
-          <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-box" data-panel="box">
-            <div class="size-art">
-              <div class="cluster">
-                <img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" />
-                <img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" />
+        <!-- Menu board: size tabs down the side, the open menu beside them -->
+        <div class="menu-board">
+          <div class="size-options">
+            <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-mini" data-panel="mini">
+              <div class="size-art"><img class="s" src="assets/bread-mock-loaf.webp" alt="" /></div>
+              <div>
+                <span class="size-title">Mini loaf</span>
+                <span class="size-sub">100g &middot; from $3</span>
               </div>
-            </div>
-            <div>
-              <span class="size-title">Package</span>
-              <span class="size-sub">4 or 6 mini loaves &middot; from $10</span>
-            </div>
-          </button>
-          <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-treat" data-panel="treat">
-            <div class="size-art"><img class="t" src="assets/bread-pretzel-bun.webp" alt="" /></div>
-            <div>
-              <span class="size-title">Sweet treat</span>
-              <span class="size-sub"><span class="treat-name-short">Something sweet</span> &middot; <span class="treat-price">$4</span></span>
-              <span class="chip">New</span>
-            </div>
-          </button>
-        </div>
-
-        <!-- Panel: single mini loaf -->
-        <div class="menu-panel" id="panel-mini" hidden>
-          <div class="mini-card">
-            <div class="product-photo"><img src="assets/bread-mock-loaf.webp" alt="A mini sourdough loaf" /></div>
-            <div>
-              <h3>Mini loaf (100g)</h3>
-              <p style="margin:0;color:var(--muted)">A little taste of our sourdough. Choose your flavor and how many you'd like.</p>
-              <div class="mini-controls">
-                <label class="sr-only" for="mini-pref">Preferred flavor</label>
-                <select id="mini-pref"></select>
-                <div class="stepper" aria-label="Number of mini loaves">
-                  <button type="button" data-mini="-1" aria-label="Remove one mini loaf">&minus;</button>
-                  <output id="mini-qty" aria-live="polite">0</output>
-                  <button type="button" data-mini="1" aria-label="Add one mini loaf">+</button>
+            </button>
+            <button class="size-btn" type="button" aria-expanded="true" aria-controls="panel-loaf" data-panel="loaf">
+              <div class="size-art"><img class="m" src="assets/bread-mock-loaf.webp" alt="" /></div>
+              <div>
+                <span class="size-title">Loaf</span>
+                <span class="size-sub">500g &middot; from $8</span>
+              </div>
+            </button>
+            <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-treat" data-panel="treat">
+              <div class="size-art"><img class="t" src="assets/bread-pretzel-bun.webp" alt="" /></div>
+              <div>
+                <span class="size-title">Sweet treat</span>
+                <span class="size-sub"><span class="treat-price">$4</span> each</span>
+                <span class="chip">New</span>
+              </div>
+            </button>
+            <button class="size-btn" type="button" aria-expanded="false" aria-controls="panel-box" data-panel="box">
+              <div class="size-art">
+                <div class="cluster">
+                  <img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" />
+                  <img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" />
                 </div>
-                <span class="price-tag" id="mini-price"></span>
               </div>
-            </div>
+              <div>
+                <span class="size-title">Pack</span>
+                <span class="size-sub">4 or 6 minis &middot; from $10</span>
+              </div>
+            </button>
           </div>
-        </div>
-
-        <!-- Panel: sweet treat -->
-        <div class="menu-panel" id="panel-treat" hidden>
-          <div class="mini-card">
-            <div class="product-photo"><img src="assets/bread-pretzel-bun.webp" alt="" /></div>
-            <div>
-              <h3 id="treat-name">Sweet treat</h3>
-              <p style="margin:0;color:var(--muted)" id="treat-desc"></p>
-              <div class="mini-controls">
-                <div class="stepper" aria-label="Number of sweet treats">
-                  <button type="button" data-treat="-1" aria-label="Remove one sweet treat">&minus;</button>
-                  <output id="treat-qty" aria-live="polite">0</output>
-                  <button type="button" data-treat="1" aria-label="Add one sweet treat">+</button>
+          <div class="menu-panels">
+          <!-- Panel: single mini loaf -->
+          <div class="menu-panel" id="panel-mini" hidden>
+            <div class="mini-card">
+              <div class="product-photo"><img src="assets/bread-mock-loaf.webp" alt="A mini sourdough loaf" /></div>
+              <div>
+                <h3>Mini loaf (100g)</h3>
+                <p style="margin:0;color:var(--muted)">A little taste of our sourdough. Choose your flavor and how many you'd like.</p>
+                <div class="mini-controls">
+                  <label class="sr-only" for="mini-pref">Preferred flavor</label>
+                  <select id="mini-pref"></select>
+                  <div class="stepper" aria-label="Number of mini loaves">
+                    <button type="button" data-mini="-1" aria-label="Remove one mini loaf">&minus;</button>
+                    <output id="mini-qty" aria-live="polite">0</output>
+                    <button type="button" data-mini="1" aria-label="Add one mini loaf">+</button>
+                  </div>
+                  <span class="price-tag" id="mini-price"></span>
                 </div>
-                <span class="price-tag"><span class="treat-price">$4</span> each</span>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Panel: 500g loaf -->
-        <div class="menu-panel" id="panel-loaf">
-          <div class="panel-head">
-            <h3>Loaves (500g)</h3>
-            <p>Tap a loaf to add it. Tap again or use + / &minus; to change the amount.</p>
-          </div>
-          <div class="product-grid" data-group="loaf"></div>
-        </div>
-
-        <!-- Panel: package -->
-        <div class="menu-panel" id="panel-box" hidden>
-          <div class="box-step" id="box-sizes-step">
-            <h3 class="step-title"><span class="step-num">1</span> How many mini loaves?</h3>
-            <div class="box-sizes" role="radiogroup" aria-label="Package size">
-              <button type="button" class="box-size-opt" role="radio" aria-checked="false" data-size="4">
-                <span class="box-art four"><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /></span>
-                <span class="box-size-name">Box of 4</span>
-                <span class="box-size-price" data-price="4">$10</span>
-              </button>
-              <button type="button" class="box-size-opt" role="radio" aria-checked="false" data-size="6">
-                <span class="box-art six"><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /></span>
-                <span class="box-size-name">Box of 6</span>
-                <span class="box-size-price" data-price="6">$14</span>
-              </button>
+          <!-- Panel: sweet treat -->
+          <div class="menu-panel" id="panel-treat" hidden>
+            <div class="mini-card">
+              <div class="product-photo"><img src="assets/bread-pretzel-bun.webp" alt="" /></div>
+              <div>
+                <h3 id="treat-name">Sweet treat</h3>
+                <p style="margin:0;color:var(--muted)" id="treat-desc"></p>
+                <div class="mini-controls">
+                  <div class="stepper" aria-label="Number of sweet treats">
+                    <button type="button" data-treat="-1" aria-label="Remove one sweet treat">&minus;</button>
+                    <output id="treat-qty" aria-live="polite">0</output>
+                    <button type="button" data-treat="1" aria-label="Add one sweet treat">+</button>
+                  </div>
+                  <span class="price-tag"><span class="treat-price">$4</span> each</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="box-step" id="box-flavors" hidden>
-          <button type="button" class="box-back" id="box-back"><span aria-hidden="true">&larr;</span> Change box size <span class="box-back-size" id="box-back-size"></span></button>
-          <div class="panel-head">
-            <h3 class="step-title"><span class="step-num">2</span> Pick your flavors</h3>
-            <div class="progress-wrap">
-              <div class="progress-bar" aria-hidden="true"><span id="box-bar"></span></div>
-              <span class="progress" id="box-progress" aria-live="polite">0 of 4 chosen</span>
+
+          <!-- Panel: 500g loaf -->
+          <div class="menu-panel" id="panel-loaf">
+            <div class="panel-head">
+              <h3>Loaves (500g)</h3>
+              <p>Tap a loaf to add it. Tap again or use + / &minus; to change the amount.</p>
+            </div>
+            <div class="product-grid" data-group="loaf"></div>
+          </div>
+
+          <!-- Panel: package -->
+          <div class="menu-panel" id="panel-box" hidden>
+            <div class="box-step" id="box-sizes-step">
+              <h3 class="step-title"><span class="step-num">1</span> How many mini loaves?</h3>
+              <div class="box-sizes" role="radiogroup" aria-label="Package size">
+                <button type="button" class="box-size-opt" role="radio" aria-checked="false" data-size="4">
+                  <span class="box-art four"><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /></span>
+                  <span class="box-size-name">Box of 4</span>
+                  <span class="box-size-price" data-price="4">$10</span>
+                </button>
+                <button type="button" class="box-size-opt" role="radio" aria-checked="false" data-size="6">
+                  <span class="box-art six"><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /><img src="assets/bread-pretzel-bun.webp" alt="" /><img src="assets/bread-mock-loaf.webp" alt="" /></span>
+                  <span class="box-size-name">Box of 6</span>
+                  <span class="box-size-price" data-price="6">$14</span>
+                </button>
+              </div>
+            </div>
+            <div class="box-step" id="box-flavors" hidden>
+            <button type="button" class="box-back" id="box-back"><span aria-hidden="true">&larr;</span> Change box size <span class="box-back-size" id="box-back-size"></span></button>
+            <div class="panel-head">
+              <h3 class="step-title"><span class="step-num">2</span> Pick your flavors</h3>
+              <div class="progress-wrap">
+                <div class="progress-bar" aria-hidden="true"><span id="box-bar"></span></div>
+                <span class="progress" id="box-progress" aria-live="polite">0 of 4 chosen</span>
+              </div>
+            </div>
+            <div class="product-grid" data-group="box"></div>
             </div>
           </div>
-          <div class="product-grid" data-group="box"></div>
           </div>
         </div>
 
@@ -432,17 +436,14 @@
     // ---- Size buttons open one menu panel at a time --------------------------
     const sizeBtns = document.querySelectorAll(".size-btn");
     sizeBtns.forEach(btn => btn.addEventListener("click", () => {
-      const open = btn.getAttribute("aria-expanded") !== "true";
+      // Tabs: one menu is always open; tapping the open tab keeps it open
       sizeBtns.forEach(b => {
-        b.setAttribute("aria-expanded", "false");
-        document.getElementById(b.getAttribute("aria-controls")).hidden = true;
+        const on = b === btn;
+        b.setAttribute("aria-expanded", String(on));
+        document.getElementById(b.getAttribute("aria-controls")).hidden = !on;
       });
-      if (open) {
-        btn.setAttribute("aria-expanded", "true");
-        const panel = document.getElementById(btn.getAttribute("aria-controls"));
-        panel.hidden = false;
-        if (window.innerWidth < 700) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      const board = document.querySelector(".menu-board");
+      if (board.getBoundingClientRect().top < 0) board.scrollIntoView({ behavior: "smooth", block: "start" });
     }));
 
     // ---- Build product cards -------------------------------------------------

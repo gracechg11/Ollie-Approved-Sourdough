@@ -635,3 +635,115 @@ html:has(.site-nav.over-hero) { scroll-padding-top: 0; }
 .not-found h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
 .not-found p { color: var(--muted); max-width: 44ch; margin: 0 auto 1.5rem; }
 html:has(.policy-page), html:has(.not-found) { scroll-snap-type: none; }
+
+/* =====================================================================
+   Layout #2: short banner, then a menu board with size tabs down the side
+   ===================================================================== */
+
+/* Short banner: logo on the left, menu button on the right, curved bottom edge */
+.hero {
+  min-height: 0; display: flex; align-items: center; justify-content: flex-start; text-align: left;
+  padding: 1rem clamp(1.25rem, 4vw, 2.5rem); border-radius: 0 0 28px 28px;
+}
+.hero > div { width: 100%; }
+.hero-logo { width: min(46vw, 230px); margin: 0; }
+.hero p, .hero .btn, .hero-doodle, .hero-doodle-m { display: none !important; }
+#hungry { padding-top: clamp(1.75rem, 4vw, 2.75rem); }
+#hungry .section-head { margin-bottom: 1.4rem; }
+
+/* The menu button and slide-out drawer on every screen size */
+.site-nav.over-hero .container { max-width: none; justify-content: flex-end; padding: 32px clamp(1.25rem, 4vw, 2.5rem) 0; height: 0; overflow: visible; }
+.site-nav.over-hero { pointer-events: none; }
+.site-nav.over-hero .menu-toggle, .site-nav.over-hero .nav-links { pointer-events: auto; }
+.menu-toggle { display: inline-flex; flex-direction: column; justify-content: center; gap: 5px; width: 44px; height: 44px; padding: 10px; margin: 0 -10px 0 0; background: none; border: 0; cursor: pointer; }
+.menu-toggle span { display: block; height: 2px; border-radius: 2px; background: var(--cream); box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.nav-scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(43,50,16,.45); pointer-events: auto; }
+.site-nav.over-hero .nav-links {
+  position: fixed; top: 0; right: 0; bottom: 0; left: auto; z-index: 70; width: min(78vw, 320px);
+  flex-direction: column; align-items: stretch; gap: 0; padding: 1rem 1.25rem;
+  background: var(--cream); box-shadow: -8px 0 30px rgba(43,50,16,.25);
+  transform: translateX(105%); transition: transform .25s ease, visibility .25s; visibility: hidden;
+}
+.nav-open .site-nav.over-hero .nav-links { transform: none; visibility: visible; }
+.site-nav.over-hero .nav-links li { display: block; }
+.site-nav.over-hero .nav-links a { color: var(--olive); text-shadow: none; display: block; padding: .9rem 0; font-size: 1.15rem; border-bottom: 1px solid var(--line); }
+.site-nav.over-hero .nav-links li.drawer-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: .75rem; border-bottom: 2px solid var(--line); }
+.drawer-head img { width: 130px; }
+.drawer-close { background: none; border: 0; font-size: 2rem; line-height: 1; color: var(--olive); cursor: pointer; padding: .25rem .5rem; }
+.site-nav.over-hero .drawer-cta { display: block; margin-top: 1.25rem; }
+.site-nav.over-hero .drawer-cta a.btn { color: var(--cream); border: 2px solid var(--orange); text-align: center; padding: .8rem 1rem; }
+body.nav-open { overflow: hidden; }
+
+/* Menu board: tabs in a column on the left, the open menu on the right */
+.menu-board { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: start; scroll-margin-top: 1rem; }
+.menu-board .size-options {
+  display: flex; flex-direction: column; gap: .6rem; padding-top: 1.25rem;
+  position: sticky; top: 1rem; z-index: 2;
+}
+.menu-board .size-btn {
+  border-radius: 12px 0 0 12px; padding: .7rem .5rem; gap: .2rem; margin-right: 0;
+  box-shadow: -1px 2px 3px rgba(43,50,16,.10), -2px 6px 12px rgba(43,50,16,.10);
+}
+.menu-board .size-btn:hover { transform: translateX(-3px); }
+.menu-board .size-btn::after { display: none; }
+.menu-board .size-art { height: 64px; margin-bottom: .1rem; align-items: center; }
+.menu-board .size-art .s { width: 44px; }
+.menu-board .size-art .m { width: 74px; }
+.menu-board .size-art .t { width: 56px; }
+.menu-board .size-art .cluster { grid-template-columns: repeat(3, 26px); gap: 2px; }
+.menu-board .size-art .cluster img { width: 26px; }
+.menu-board .size-title { font-size: 1.05rem; }
+.menu-board .size-sub { display: none; }
+.menu-board .chip { margin-top: .2rem; font-size: .62rem; padding: .12rem .5rem; }
+
+/* The open tab drops its picture and joins the panel */
+.menu-board .size-btn[aria-expanded="true"] {
+  background: #FFF6EE; border-color: var(--orange); border-right-color: #FFF6EE;
+  margin-right: -2px; position: relative; z-index: 3; transform: none;
+  box-shadow: none; padding-block: 1.1rem;
+}
+.menu-board .size-btn[aria-expanded="true"] .size-art { display: none; }
+.menu-board .size-btn[aria-expanded="true"] .size-title { color: var(--orange-dark); font-size: 1.2rem; }
+.menu-board .size-btn[aria-expanded="true"] .size-sub { display: block; }
+
+.menu-panels { min-width: 0; }
+.menu-board .menu-panel { margin-top: 0; min-height: 100%; }
+
+/* Package sizes stack when the panel gets narrow */
+@media (max-width: 900px) {
+  .menu-board { grid-template-columns: 120px minmax(0, 1fr); }
+  .menu-board .size-btn[aria-expanded="true"] .size-title { font-size: 1.05rem; }
+}
+
+/* Phones: slim tab rail that stays put, one bread per row */
+@media (max-width: 640px) {
+  .hero { padding: .8rem 1.1rem; border-radius: 0 0 20px 20px; }
+  .hero-logo { width: min(44vw, 170px); }
+  .site-nav.over-hero .container { padding: 19px 1.1rem 0; }
+  .menu-board { grid-template-columns: 78px minmax(0, 1fr); margin-inline: -.4rem; }
+  .menu-board .size-options { gap: .45rem; padding-top: 1rem; top: .6rem; }
+  .menu-board .size-btn { padding: .55rem .2rem .5rem; border-radius: 10px 0 0 10px; min-height: 64px; justify-content: center; }
+  .menu-board .size-art { height: 40px; }
+  .menu-board .size-art .s { width: 30px; }
+  .menu-board .size-art .m { width: 44px; }
+  .menu-board .size-art .t { width: 36px; }
+  .menu-board .size-art .cluster { grid-template-columns: repeat(3, 15px); gap: 1px; }
+  .menu-board .size-art .cluster img { width: 15px; }
+  .menu-board .size-art .cluster img:nth-child(n+5) { display: block; }
+  .menu-board .size-title { font-size: .74rem; line-height: 1.15; }
+  .menu-board .size-btn[aria-expanded="true"] { padding-block: .9rem; }
+  .menu-board .size-btn[aria-expanded="true"] .size-title { font-size: .85rem; }
+  .menu-board .size-btn[aria-expanded="true"] .size-sub { font-size: .62rem; }
+  .menu-board .chip { font-size: .52rem; padding: .08rem .35rem; }
+  .menu-board .menu-panel { padding: 1rem .75rem; border-radius: 16px; }
+  .menu-board .panel-head { margin-bottom: .9rem; }
+  .menu-board .panel-head h3 { font-size: 1.2rem; }
+  .menu-board .panel-head p { font-size: .85rem; }
+  .menu-board .product-grid { grid-template-columns: 1fr; gap: .75rem; }
+  .menu-board .product-photo { width: 120px; }
+  .menu-board .product-desc { display: block; font-size: .8rem; }
+  .menu-board .box-sizes { grid-template-columns: 1fr; }
+}
+
+/* Let the tab rail stay put while the menu scrolls (overflow: hidden would stop it) */
+#hungry.pattern-bg { overflow: clip; }
