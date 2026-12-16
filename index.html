@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Ollie Approved Sourdough logo" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#CE5724" />
+  <meta name="theme-color" content="#2B3210" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -126,11 +126,23 @@
             </button>
           </div>
           <div class="menu-panels">
-          <button type="button" class="basket" id="basket" aria-label="Your basket is empty. Go to checkout.">
+          <button type="button" class="basket" id="basket" aria-expanded="false" aria-label="Your basket is empty. Go to checkout.">
             <span class="basket-clip"><img class="basket-art" src="assets/basket-side.webp" alt="" width="480" height="360" /></span>
             <span class="basket-count" id="basket-count" aria-hidden="true">0</span>
             <span class="basket-label">Cart</span>
           </button>
+          <!-- Panel: cart (phones open it from the Cart tab) -->
+          <div class="menu-panel cart-panel" id="panel-cart" hidden>
+            <div class="panel-head"><h3>Your cart</h3></div>
+            <div class="cart-scene small-scene" aria-hidden="true">
+              <img class="cart-art" src="assets/basket-top.webp" alt="" width="640" height="474" />
+              <div class="cart-pile"></div>
+            </div>
+            <ul class="cart-list" id="cart-list"></ul>
+            <p class="cart-total" id="cart-total"></p>
+            <a class="btn cart-checkout" href="#order">Checkout</a>
+          </div>
+
           <!-- Panel: single mini loaf -->
           <div class="menu-panel" id="panel-mini" hidden>
             <div class="mini-card">
@@ -245,7 +257,7 @@
           <h2 id="order-title" class="lettered"><img src="assets/title-place-order.webp" alt="Place your order!" width="1000" height="109" /></h2>
           <p>Pay online with Apple Pay or card and your order is in. We'll email your receipt and the pickup address.</p>
           <div class="cart-scene" aria-hidden="true">
-            <div class="cart-pile" id="cart-pile"></div>
+            <div class="cart-pile"></div>
             <img class="cart-art" src="assets/basket-top.webp" alt="" width="640" height="474" />
             <p class="cart-empty" id="cart-empty">Your basket is empty. <a href="#hungry">Pick some bread</a>.</p>
           </div>
@@ -451,6 +463,8 @@
         b.setAttribute("aria-expanded", String(on));
         document.getElementById(b.getAttribute("aria-controls")).hidden = !on;
       });
+      document.getElementById("panel-cart").hidden = true;
+      basket.setAttribute("aria-expanded", "false");
       const board = document.querySelector(".menu-board");
       if (board.getBoundingClientRect().top < 0) board.scrollIntoView({ behavior: "smooth", block: "start" });
     }));
@@ -546,7 +560,15 @@
     function bump() {
       basket.animate([{ transform: "scale(1)" }, { transform: "scale(1.15) rotate(-4deg)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
     }
-    basket.addEventListener("click", () => document.getElementById("order").scrollIntoView({ behavior: "smooth" }));
+    // Computers: the basket goes to checkout. Phones: it opens the Cart tab.
+    basket.addEventListener("click", () => {
+      if (!matchMedia("(max-width: 640px)").matches) return document.getElementById("order").scrollIntoView({ behavior: "smooth" });
+      sizeBtns.forEach(b => { b.setAttribute("aria-expanded", "false"); document.getElementById(b.getAttribute("aria-controls")).hidden = true; });
+      document.getElementById("panel-cart").hidden = false;
+      basket.setAttribute("aria-expanded", "true");
+      const board = document.querySelector(".menu-board");
+      if (board.getBoundingClientRect().top < 0) board.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     // Phones: the basket sits under the tabs. Computers: it peeks up from the bottom of the menu.
     const phoneMq = matchMedia("(max-width: 640px)");
     const placeBasket = () => (phoneMq.matches ? document.querySelector(".menu-board .size-options") : document.querySelector(".menu-panels")).append(basket);
@@ -591,15 +613,44 @@
       for (let i = 0; i < state.mini.qty; i++) pics.push({ src: state.mini.pref === "any" ? "assets/bread-mock-loaf.webp" : photoOf(state.mini.pref) });
       PRODUCTS.forEach(p => { for (let i = 0; i < state.box.items[p.id]; i++) pics.push({ src: p.photo }); });
       for (let i = 0; i < state.treat.qty; i++) pics.push({ src: "assets/bread-pretzel-bun.webp" });
-      const placed = packBasket(pics);
+      // The picture shows every big loaf but at most 3 minis (the list has the full count)
+      let minis = 0;
+      const placed = packBasket(pics.filter(p => p.big || ++minis <= 3));
       const top = Math.max(0, ...placed.map(b => b.layer));
-      document.getElementById("cart-pile").innerHTML = placed.map(b =>
+      const pileHtml = placed.map(b =>
         `<img src="${b.src}" alt="" style="left:${(b.x / BASKET.w * 100).toFixed(2)}%;top:${(b.y / BASKET.h * 100).toFixed(2)}%;` +
         `width:${(b.r * 2.05 / BASKET.w * 100).toFixed(2)}%;z-index:${b.layer * 100 + Math.round(b.y / 10)};` +
         `transform:translate(-50%,-50%) rotate(${b.rot}deg) scale(${1 + .07 * b.layer});` +
         `filter:brightness(${(1 - .07 * (top - b.layer)).toFixed(2)})" />`).join("");
+      document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);
       document.getElementById("cart-empty").hidden = pics.length > 0;
+
+      // Cart panel list: each line with − / + (a box can only be removed whole)
+      const rows = [];
+      PRODUCTS.forEach(p => { if (state.loaf[p.id]) rows.push({ key: "loaf:" + p.id, name: `${p.name} loaf`, n: state.loaf[p.id], each: loafPrice(p.id) }); });
+      if (state.mini.qty) rows.push({ key: "mini", name: `Mini loaf (${state.mini.pref === "any" ? "any flavor" : nameOf(state.mini.pref)})`, n: state.mini.qty, each: miniPrice(state.mini.pref) });
+      if (boxCount()) rows.push({ key: "box", name: `Box of ${state.box.size} minis`, n: 1, each: boxPrice(state.box.size), whole: true });
+      if (state.treat.qty) rows.push({ key: "treat", name: TREAT.name, n: state.treat.qty, each: PRICES.treat });
+      const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      document.getElementById("cart-list").innerHTML = rows.length ? rows.map(r => `
+        <li><span class="cart-name">${esc(r.name)}</span>
+          <span class="stepper qty">${r.whole
+            ? `<button type="button" data-cart="${r.key}" data-d="-1" aria-label="Remove ${esc(r.name)}">&times;</button>`
+            : `<button type="button" data-cart="${r.key}" data-d="-1" aria-label="Remove one ${esc(r.name)}">&minus;</button><output>${r.n}</output><button type="button" data-cart="${r.key}" data-d="1" aria-label="Add one ${esc(r.name)}">+</button>`}</span>
+          <span class="cart-price">${money(r.n * r.each)}</span></li>`).join("")
+        : `<li class="empty">Nothing yet. Tap a bread to add it.</li>`;
+      document.getElementById("cart-total").textContent = rows.length ? `Total: ${money(orderTotal())}` : "";
+      document.querySelector(".cart-checkout").hidden = !rows.length;
     }
+    document.getElementById("cart-list").addEventListener("click", e => {
+      const b = e.target.closest("[data-cart]"); if (!b) return;
+      const [kind, id] = b.dataset.cart.split(":"), d = +b.dataset.d;
+      if (kind === "loaf") state.loaf[id] = Math.min(LOAF_MAX, Math.max(0, state.loaf[id] + d));
+      if (kind === "mini") state.mini.qty = Math.min(LOAF_MAX, Math.max(0, state.mini.qty + d));
+      if (kind === "treat") state.treat.qty = Math.min(TREAT.max, Math.max(0, state.treat.qty + d));
+      if (kind === "box") Object.keys(state.box.items).forEach(k => state.box.items[k] = 0);
+      render();
+    });
 
     // ---- Basket packing ----------------------------------------------------------
     // Seen from above. Heavy loaves go in first and spread evenly over the basket
@@ -842,7 +893,7 @@
         const stripe = Stripe(STRIPE_KEY);
         const elements = stripe.elements({
           clientSecret: data.clientSecret,
-          appearance: { theme: "stripe", variables: { colorPrimary: "#CE5724", colorText: "#2B3210", borderRadius: "10px", fontFamily: "Questrial, system-ui, sans-serif" } }
+          appearance: { theme: "stripe", variables: { colorPrimary: "#2B3210", colorText: "#2B3210", borderRadius: "10px", fontFamily: "Questrial, system-ui, sans-serif" } }
         });
         elements.create("payment", { layout: "tabs" }).mount("#payment-element");
         payment = { stripe, elements, amount: data.amount, lines: data.lines, name: d.name, pickup: d.pickup };
