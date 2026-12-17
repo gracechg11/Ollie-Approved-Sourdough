@@ -677,7 +677,10 @@
       const spread = (n, w, lo = 2, hi = 98) => n === 1 ? [50] : Array.from({ length: n }, (_, i) => lo + w / 2 + (hi - lo - w) * i / (n - 1));
       const n = loaves.length;
       let spots = [];
-      if (n && n <= 4) {
+      if (n === 4) {
+        // Grace's sketch: two columns, back loaf up and a little right, front loaf overlapping below
+        [[34, 22, 36, 1], [73, 22, 36, 1], [27, 44, 38, 2], [66, 44, 38, 2]].forEach(([x, y, w, z]) => spots.push({ x, y, w, z }));
+      } else if (n && n <= 4) {
         const w = [0, 54, 46, 36, 28][n], ys = { 1: [33], 2: [36, 34], 3: [38, 32, 38], 4: [36, 32, 37, 33] }[n];
         spread(n, w, n === 1 ? 0 : 4, n === 1 ? 100 : 96).forEach((x, i) => spots.push({ x, y: ys[i], w, z: n === 3 && i === 1 ? 2 : 1 }));
       } else if (n) {
