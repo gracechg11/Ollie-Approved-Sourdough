@@ -1030,3 +1030,7 @@ body.nav-open { overflow: hidden; }
 @media (min-width: 1200px) {
   .cart-panel .cart-list.two-col.three-col { max-width: none; columns: 3; column-gap: 2rem; }
 }
+/* Mini bag: Grace's drawing, white layer (when used) beneath the bread */
+.cart-pile .wrapped.mini-bag { aspect-ratio: 445 / 527; }
+.cart-pile .wrapped .w-white { left: 0; top: 0; width: 100%; height: 100%; }
+.cart-pile .wrapped .w-bread.mini { left: 7%; top: 28%; width: 85%; }

@@ -677,6 +677,8 @@
     // ---- Order picture: wrapped loaves in a row, minis in front -----------------------
     // Positions are % of a 1.45:1 scene (100 wide, 69 tall). Turns and flips come from a
     // fixed seed, so the same order always looks the same but each loaf sits a little differently.
+    // Grace's mini bag: "under" = white layer beneath the bread (as drawn), "over" = white layer on top, "none" = no white layer
+    const MINI_BAG = new URLSearchParams(location.search).get("minibag") || "under";
     function arrangeOrder(loaves, smalls, boxes = []) {
       const box = boxes[0] || 0;
       const H = 100 / 1.45, out = [];
@@ -716,7 +718,7 @@
       }
       // Minis come in Grace's tied bag too (no tag); treats stay loose. Everything rests on the ground line.
       const sw = n ? 15 : box ? 22 : 28;
-      const mid = n ? left + groupW / 2 : box ? 30 : 50, half = Math.min(n ? groupW / 2 : 26, (smalls.length - 1) * sw * .36 + sw / 2);
+      const mid = n ? left + groupW / 2 : box ? 30 : 50, half = Math.min(n ? groupW / 2 : 26, (smalls.length - 1) * sw * (n ? .36 : .5) + sw / 2);
       spread(smalls.length, sw, mid - half, mid + half).forEach((x, i) => {
         const it = smalls[i], rot = Math.round(rnd(i, 5) * 10 - 5), flip = i % 2 === 1;
         if (it.treat) {
@@ -725,11 +727,11 @@
             `transform:translate(-50%,-50%) rotate(${rot}deg)${flip ? " scaleX(-1)" : ""}" />`);
           return;
         }
-        const bwm = sw * 1.05, bh = bwm * 571 / 480;
+        const bwm = sw * 1.05, bh = bwm * 527 / 445;
         out.push(`<span class="wrapped mini-bag" style="left:${x}%;top:${((G - bh / 2) / H * 100).toFixed(2)}%;width:${bwm}%;z-index:${10 + (i % 2)};transform:translate(-50%,-50%) rotate(${rot}deg)${flip ? " scaleX(-1)" : ""}">` +
-          `<span class="w-flip"><img class="w-fill" src="assets/bread-wrap-fill.webp" alt="" />` +
-          `<img class="w-bread${it.src.includes("pretzel") ? " pretzel" : ""}" src="${it.src}" alt="" />` +
-          `<img class="w-wrap" src="assets/mini-wrap.webp" alt="" /></span></span>`);
+          `<span class="w-flip">${MINI_BAG === "under" ? `<img class="w-white" src="assets/mini-bag-white.webp" alt="" />` : ""}` +
+          `<img class="w-bread mini" src="${it.src}" alt="" />` +
+          `<img class="w-wrap" src="assets/${MINI_BAG === "over" ? "mini-bag-white-on-top" : "mini-bag"}.webp" alt="" /></span></span>`);
       });
       return out.join("");
     }
