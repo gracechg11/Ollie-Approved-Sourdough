@@ -952,6 +952,13 @@ body.nav-open { overflow: hidden; }
 .cart-pile:empty { aspect-ratio: auto; height: 0; }
 .size-btn[hidden] { display: none !important; }
 
+/* Pack: Grace's bakery box drawings, minis in the window, Ollie seal on the front */
+.menu-board .size-art .pack-pic { width: 92px; height: auto; }
+.box-art.pic { height: 150px; display: flex; justify-content: center; align-items: center; }
+.box-art.pic img { width: auto; height: 100%; max-width: 100%; }
+@media (max-width: 640px) {
+  .menu-board .size-art .pack-pic { width: 58px; }
+
 /* Nutrition page */
 .nutrition-section { padding-block: clamp(3rem, 8vw, 5rem); }
 .nutrition-section h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
