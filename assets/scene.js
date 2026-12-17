@@ -46,13 +46,14 @@
   // Starting layouts (Grace's Canva drawings where she drew them, best guesses elsewhere)
   function defaultLayout(k) {
     const { n, box, bags, ms } = parseKey(k), slots = [];
-    const BAG = 1.48, BOX = box && bags && n ? 1.25 : 1.6, MINI = .6;
+    const BAG = 1.48, BOX = box && bags && n >= 2 ? 1.25 : 1.6, MINI = .6;
+    const side = box && (!bags || n < 2); // boxes on the left, everything else tucked in on the right
     const put = (slot, x, b, w, z, extra = {}) => slots.push({ slot, x, b, w, z, rot: 0, flip: false, ...extra });
     let spots = [], miniSpots = [];
     if (box) {
       put("box", 0, -.22, BOX, 4);
       const sp = .72;
-      if (bags) {
+      if (bags && !side) {
         spots = [[-sp * BOX, 0], [sp * BOX, .02], [0, .14]];
         miniSpots = !n ? (ms === 1 ? [[.85, 0]] : ms === 2 ? [[.8, -.05], [.32, .2]] : [[.85, -.3], [.43, 0], [1.3, 0]])
           : ms === 1 ? [[-1.45, .06]] : ms === 2 ? [[-1.6, .1], [1.35, .12]] : [[-1.6, .1], [0, .14], [.55, .18]];
@@ -63,18 +64,20 @@
         spots = n === 1 ? [[1.0, -.2]] : n === 2 ? [[1.28, -.5], [.72, .1]] : [[1.12, -.63], [.9, 0], [1.95, 0]];
         miniSpots = n ? [[-.3, .15], [.2, .17], [-.75, .17]] : ms === 1 ? [[.85, 0]] : ms === 2 ? [[.8, -.05], [.32, .2]] : [[.85, -.3], [.43, 0], [1.3, 0]];
       }
-      if (bags === 1) put("bag", n ? -.9 * BOX : -1.5, n ? -.15 : -.05, n ? BAG : 1.3, 0, { rot: -3, flip: true });
+      if (bags === 1) put("bag", side ? -1.5 : -.9 * BOX, side ? -.05 : -.15, side ? 1.3 : BAG, 0, { rot: -3, flip: true });
       if (bags === 2) { put("bag", -1.45 * BOX, -.3, BAG, 0, { rot: -3, flip: true }); put("bag", 1.17 * BOX, -.32, BAG, 0, { rot: 3 }); }
     } else {
       spots = n === 1 ? [[0, 0]] : n === 2 ? [[-.3, 0], [.3, .02]] : [[0, -.62], [-.44, 0], [.44, .02]];
-      if (n === 3 && ms) spots = [[-.67, -.7], [-1.19, 0], [1.18, -.08]];
+      const wide = n === 3 && ms === 3 && !bags; // Grace's drawing: loaves spread wide, minis in a row between
+      if (wide) spots = [[-.67, -.7], [-1.19, 0], [1.18, -.08]];
       if (bags) {
         put("bag", -.62, -.25, BAG, 0, { rot: -3 });
         if (bags === 2) put("bag", 0, -.55, BAG, -1, { rot: 4, flip: true });
         spots = spots.map(([x, y]) => [x + .15, y]);
       }
-      miniSpots = n === 3 ? [[-.38, -.08], [-.02, -.33], [.44, -.06]].map(([x, y]) => [x + (bags ? .15 : 0), y])
-        : n ? [[.02, .2], [-.8, .2], [.82, .2]]
+      const xr = n ? Math.max(...spots.slice(0, n).map(p => p[0])) + .5 : 0; // right edge of the loaves
+      miniSpots = wide ? [[-.38, -.08], [-.02, -.33], [.44, -.06]]
+        : n ? (ms === 1 ? [[xr + .12, .06]] : ms === 2 ? [[xr + .3, -.1], [xr + .02, .1]] : [[xr + .32, -.3], [xr + .04, .06], [xr + .58, .08]])
         : ms === 2 ? [[-.27, 0], [.27, .02]] : ms === 3 ? [[0, -.34], [-.34, 0], [.34, .02]] : [[0, 0]];
     }
     spots.slice(0, n).forEach(([x, y], i) => put("loaf", x, y, 1, 10 + (y > 0 ? 2 : 0) + i, { flip: i % 2 === 1, rot: Math.round(rnd(i, 3, n) * 12 - 6) }));
