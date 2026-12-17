@@ -18,8 +18,8 @@
     .ar-btn { font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #2B3210; background: #fff; color: #2B3210; cursor: pointer; }
     .ar-btn.primary { background: #2B3210; color: #F4EEE3; }
     .ar-btn:disabled { opacity: .4; }
-    .ar-stage { position: relative; border-radius: 16px; overflow: hidden; background: #FBF7EF; border: 1.5px dashed rgba(43,50,16,.35); touch-action: none; user-select: none; -webkit-user-select: none; }
-    .ar-stage .cart-pile > * { cursor: grab; }
+    .ar-stage { position: relative; border-radius: 16px; overflow: hidden; background: #FBF7EF; border: 1.5px dashed rgba(43,50,16,.35); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .ar-stage .cart-pile > * { cursor: grab; touch-action: none; } /* only the pieces grab the finger; the page still scrolls elsewhere */
     .ar-stage .cart-pile .sel { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px #1a73e8) drop-shadow(0 0 2px #1a73e8); }
     .ar-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; min-height: 44px; align-items: center; }
     .ar-tools .ar-label { font-size: .9rem; margin-right: 4px; }
@@ -99,7 +99,7 @@
         [["smaller", "− Smaller"], ["bigger", "+ Bigger"], ["left", "⟲ Turn"], ["right", "⟳ Turn"], ["flip", "⇋ Flip"], ["back", "Send back"], ["front", "Bring front"]]
           .map(([a, l]) => `<button class="ar-btn" data-act="${a}">${l}</button>`).join("");
     }
-    function changed() { edited.add(current); fillSelect(); }
+    function changed() { edited.add(current); fillSelect(); localStorage.setItem("oas-layouts-draft", exportJson()); }
     $("tools").addEventListener("click", e => {
       const a = e.target.dataset.act; if (!a || !sel) return;
       if (a === "smaller") sel.w = +(sel.w * .94).toFixed(3);
@@ -138,7 +138,7 @@
     $("scene").addEventListener("change", e => go(e.target.value));
     $("prev").addEventListener("click", () => go(keys[(keys.indexOf(current) - 1 + keys.length) % keys.length]));
     $("next").addEventListener("click", () => go(keys[(keys.indexOf(current) + 1) % keys.length]));
-    $("reset").addEventListener("click", () => { layouts[current] = clone(S.defaultLayout(current)); edited.delete(current); sel = null; fillSelect(); draw(false); });
+    $("reset").addEventListener("click", () => { layouts[current] = clone(S.defaultLayout(current)); edited.delete(current); sel = null; fillSelect(); draw(false); localStorage.setItem("oas-layouts-draft", exportJson()); });
     $("copyFrom").addEventListener("click", () => {
       const pick = prompt("Copy the layout from which scene number?\n" + keys.map((k, i) => `${i + 1}. ${S.label(k)}`).join("\n"));
       const k = keys[(+pick || 0) - 1]; if (!k || k === current) return;
@@ -172,14 +172,15 @@
         const body = { message: "Update checkout picture layouts (arrange.html)", content: btoa(unescape(encodeURIComponent(exportJson()))), branch: "main", ...(sha ? { sha } : {}) };
         const r = await fetch(api, { method: "PUT", headers: h, body: JSON.stringify(body) });
         if (!r.ok) throw new Error((await r.json()).message || r.status);
-        status("Saved. The website updates in about a minute.");
+        status("Saved. The website updates in about a minute."); localStorage.removeItem("oas-layouts-draft");
       } catch (e) { status("Couldn’t save: " + e.message); }
     });
 
     // Start from the website's saved layouts (or this device's preview)
     S.ready.then(({ file }) => {
       let src = file && file.layouts ? file.layouts : {};
-      try { const p = JSON.parse(localStorage.getItem("oas-layouts-preview") || "null"); if (p && p.layouts) src = p.layouts; } catch (e) {}
+      // newest first: unsaved work in progress on this device, then this device's preview, then the website
+      for (const k of ["oas-layouts-preview", "oas-layouts-draft"]) { try { const p = JSON.parse(localStorage.getItem(k) || "null"); if (p && p.layouts && Object.keys(p.layouts).length) src = p.layouts; } catch (e) {} }
       Object.keys(src).forEach(k => { if (keys.includes(k)) { layouts[k] = clone(src[k]); edited.add(k); } });
       fillSelect(); draw(false);
     });
