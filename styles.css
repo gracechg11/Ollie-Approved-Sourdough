@@ -999,3 +999,6 @@ body.nav-open { overflow: hidden; }
   .cart-panel .cart-list .cart-thumb { width: 46px; height: 46px; }
   .cart-panel .cart-list .cart-thumb.small { width: 34px; height: 34px; }
 }
+/* Total and Checkout sit at the bottom of the cart */
+.menu-board .menu-panel.cart-panel:not([hidden]) { display: flex; flex-direction: column; }
+.cart-panel .cart-total { margin-top: auto; padding-top: .8rem; }
