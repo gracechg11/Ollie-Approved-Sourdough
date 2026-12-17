@@ -688,31 +688,32 @@
       const rnd = (i, k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233 + loaves.length * 3.7) * 43758.5453; return x - Math.floor(x); };
       const spread = (n, w, lo = 2, hi = 98) => n === 1 ? [50] : Array.from({ length: n }, (_, i) => lo + w / 2 + (hi - lo - w) * i / (n - 1));
       const n = loaves.length;
-      // Loaves bunch into overlapping rows (back row higher), sized so the whole group stays in proportion
-      const ROWS = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3] }[n] || [];
-      const cols = Math.max(0, ...ROWS), dx = .7, lean = n === 4 || n === 6 ? .14 : 0, rowUp = .4;
+      // Loaves gather in a rounded cluster (Grace: groups should roughly form a circle). Offsets in loaf widths / heights, back first.
+      const RING = { 1: [[0, 0]], 2: [[-.34, 0], [.34, .06]], 3: [[-.5, .08], [0, -.3], [.5, .12]],
+        4: [[0, -.36], [-.54, -.02], [.56, .02], [.02, .3]],
+        5: [[-.32, -.38], [.34, -.4], [-.64, .08], [.66, .06], [.02, .3]],
+        6: [[-.3, -.42], [.32, -.4], [-.66, .02], [.68, .04], [-.3, .34], [.32, .36]] }[n] || [];
+      const pts = RING.map(([x, y], i) => [x + (n > 1 ? (rnd(i, 8) - .5) * .1 : 0), y + (n > 1 ? (rnd(i, 9) - .5) * .08 : 0)]);
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const spanX = n ? Math.max(...xs) - Math.min(...xs) + 1 : 0, spanY = n ? Math.max(...ys) - Math.min(...ys) + 1 : 0;
       const fitW = box ? (bags ? 50 : 54) : 88, fitH = bags ? 40 : 60;
       const BAG_W = bags ? Math.min(31, 92 / ((box ? 1.05 : 0) + 1 + (bags - 1) * .78)) : 31; // with bags, everything is drawn to one real-life scale: a bag holds about 4 loaves
-      const w = n && bags ? BAG_W / 1.6 : n ? Math.min(n === 1 ? (box ? 36 : 50) : 42, fitW / (1 + (cols - 1) * dx + lean), fitH / (1.19 * (1 + (ROWS.length - 1) * rowUp))) : 0;
-      const groupW = n ? w * (1 + (cols - 1) * dx + lean) : 0, groupH = n ? w * 1.19 * (1 + (ROWS.length - 1) * rowUp) : 0;
+      const w = n && bags ? BAG_W / 1.6 : n ? Math.min(n === 1 ? (box ? 36 : 50) : 40, fitW / spanX, fitH / (1.19 * spanY)) : 0;
+      const groupW = n ? w * spanX : 0, groupH = n ? w * 1.19 * spanY : 0;
       const bw = box ? (bags ? BAG_W * .95 : n ? Math.min(40, Math.max(30, w * 1.55)) : 50) : 0, gap = n && box ? -w * (bags ? .08 : .22) : 0;
       const left0 = (100 - groupW - gap - (n ? bw : 0)) / 2, cy = bags ? H - 5 - groupH / 2 : (fitH + 4) / 2;
       // With shopping bags (Grace's sketch): boxes in front on the left, loaves in front of the bags on the right
-      const bagsW = bags ? BAG_W * (1 + (bags - 1) * .78) : 0, start = (100 - (box ? bw + 6 : 0) - bagsW) / 2;
-      const bagC = start + (box ? bw + 6 : 0) + bagsW / 2;
+      const bagsW = bags ? BAG_W * (1 + (bags - 1) * .78) : 0, start = (100 - (box ? bw * .72 : 0) - bagsW) / 2;
+      const bagC = start + (box ? bw * .72 : 0) + bagsW / 2;
       const boxLeft = bags > 0 && box, left = bags ? bagC - groupW / 2 : left0;
       const spots = [];
       // One ground line: the front loaves, the lowest box and the minis/treats all rest on it
       const G = n ? cy + groupH / 2 : bags ? H - 5 : 52;
-      ROWS.forEach((count, r) => {
-        const front = r === ROWS.length - 1 && ROWS.length > 1, back = ROWS.length > 1 && !front;
-        const rowW = w * (1 + (count - 1) * dx), shift = back ? lean * w : 0;
-        const x0 = left + (groupW - lean * w - rowW) / 2 + shift + w / 2;
-        const y = cy - groupH / 2 + w * 1.19 / 2 + r * w * 1.19 * rowUp;
-        for (let c = 0; c < count; c++) spots.push({ x: x0 + c * w * dx, y, w, z: r + 1 + (n === 3 && c === 1 ? 1 : 0) });
-      });
+      const minX = n ? Math.min(...xs) : 0, minY = n ? Math.min(...ys) : 0;
+      const order = pts.map((p, i) => i).sort((a, b) => pts[a][1] - pts[b][1]);
+      pts.forEach(([x, y], i) => spots.push({ x: left + (x - minX + .5) * w, y: cy - groupH / 2 + (y - minY + .5) * w * 1.19, w, z: 1 + order.indexOf(i) }));
       loaves.forEach((b, i) => {
-        const s = spots[i], alt = n === 6 ? false : n === 4 ? (i + (i >> 1)) % 2 === 1 : i % 2 === 1, flipBag = alt, flipBread = alt, rot = Math.round(rnd(i, 3) * 16 - 8);
+        const s = spots[i], alt = i % 2 === 1, flipBag = alt, flipBread = alt, rot = Math.round(rnd(i, 3) * 16 - 8);
         out.push(`<span class="wrapped" style="left:${s.x}%;top:${(s.y / H * 100).toFixed(2)}%;width:${s.w}%;z-index:${s.z};transform:translate(-50%,-50%) rotate(${rot}deg)">` +
           `<span class="w-flip${flipBag ? " flipped" : ""}"><img class="w-fill" src="assets/bread-wrap-fill.webp" alt="" />` +
           `<img class="w-bread${b.src.includes("pretzel") ? " pretzel" : ""}${flipBread ? " flipped" : ""}" src="${b.src}" alt="" />` +
@@ -746,8 +747,8 @@
         const bagW = BAG_W, bagH = bagW * 843 / 642, c = bagC, step = bagW * .78;
         for (let i = 0; i < bags; i++) {
           const x = c + (i - (bags - 1) / 2) * step;
-          out.unshift(`<img class="loose shop-bag" src="assets/shop-bag.webp" alt="" style="left:${x.toFixed(2)}%;` +
-            `top:${((G - 11 - bagH / 2 - (i % 2) * 1.5) / H * 100).toFixed(2)}%;width:${bagW}%;z-index:0;transform:translate(-50%,-50%) rotate(${[-2, 3, -1][i]}deg)" />`);
+          out.unshift(`<img class="loose shop-bag" src="assets/shop-bag${i % 2 ? "-mirror" : ""}.webp" alt="" style="left:${x.toFixed(2)}%;` +
+            `top:${((G - 11 - bagH / 2 - (i % 2) * 1.5) / H * 100).toFixed(2)}%;width:${bagW}%;z-index:0;transform:translate(-50%,-50%) rotate(${[-5, 4, -2][i]}deg)" />`);
         }
       }
       return out.join("");
