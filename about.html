@@ -170,8 +170,7 @@
             <div class="fp-photo"><img id="fp-img" src="assets/bread-pretzel-bun.webp" alt="Pretzel Bun" width="900" height="764" /></div>
             <div class="fp-views">
               <button type="button" class="fp-arrow" id="fp-prev" aria-label="Previous flavor">&lsaquo;</button>
-              <button type="button" class="fp-view" data-view="loaf" aria-pressed="true" aria-label="Show the loaf"><img id="fp-thumb" src="assets/bread-pretzel-bun.webp" alt="" /></button>
-              <button type="button" class="fp-view" data-view="wrapped" aria-pressed="false" aria-label="Show it wrapped for pickup"><img src="assets/bread-wrap.webp" alt="" /></button>
+              <span class="fp-count" id="fp-count">1 / 4</span>
               <button type="button" class="fp-arrow" id="fp-next" aria-label="Next flavor">&rsaquo;</button>
             </div>
           </div>
@@ -289,17 +288,14 @@
       const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
       const $ = id => document.getElementById(id);
       const tabs = [...document.querySelectorAll(".flavor-tabs [role=tab]")];
-      let cur = 0, organic = false, view = "loaf";
+      let cur = 0, organic = false;
 
       const render = () => {
         const f = FLAVORS[cur];
         tabs.forEach((t, i) => { t.setAttribute("aria-selected", i === cur); t.tabIndex = i === cur ? 0 : -1; });
         $("flavor-panel").setAttribute("aria-labelledby", "tab-" + f.id);
-        $("fp-img").src = view === "loaf" ? f.photo : "assets/bread-wrap.webp";
-        $("fp-img").alt = view === "loaf" ? f.name : f.name + ", wrapped for pickup";
-        $("fp-img").classList.toggle("is-wrap", view !== "loaf");
-        $("fp-thumb").src = f.photo;
-        document.querySelectorAll(".fp-view").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === view));
+        $("fp-img").src = f.photo; $("fp-img").alt = f.name;
+        $("fp-count").textContent = (cur + 1) + " / " + FLAVORS.length;
         $("fp-name").textContent = f.name;
         $("fp-price").textContent = money(f.loaf + (organic ? 2 : 0));
         $("fp-mini").textContent = money(3 + (f.flavored ? 1 : 0) + (organic ? .5 : 0));
@@ -311,7 +307,7 @@
         $("fp-others").innerHTML = FLAVORS.map((o, i) => i === cur ? "" :
           `<button type="button" class="fp-other" data-i="${i}"><span class="ft-pic"><img src="${o.photo}" alt="" /></span><span>${o.name}</span></button>`).join("");
       };
-      const go = (i, focus) => { cur = (i + FLAVORS.length) % FLAVORS.length; view = "loaf"; render(); if (focus) tabs[cur].focus(); };
+      const go = (i, focus) => { cur = (i + FLAVORS.length) % FLAVORS.length; render(); if (focus) tabs[cur].focus(); };
 
       tabs.forEach((t, i) => {
         t.addEventListener("click", () => go(i));
@@ -322,7 +318,6 @@
       });
       $("fp-prev").addEventListener("click", () => go(cur - 1));
       $("fp-next").addEventListener("click", () => go(cur + 1));
-      document.querySelectorAll(".fp-view").forEach(b => b.addEventListener("click", () => { view = b.dataset.view; render(); }));
       document.querySelectorAll(".fp-recipe [role=radio]").forEach(b => b.addEventListener("click", () => {
         organic = b.dataset.recipe === "organic";
         document.querySelectorAll(".fp-recipe [role=radio]").forEach(r => r.setAttribute("aria-checked", r === b));
