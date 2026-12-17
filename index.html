@@ -552,9 +552,19 @@
       sizeBtns.forEach(b => { b.setAttribute("aria-expanded", "false"); document.getElementById(b.getAttribute("aria-controls")).hidden = true; });
       document.getElementById("panel-cart").hidden = false;
       basket.setAttribute("aria-expanded", "true");
+      fitCartPanel();
       const board = document.querySelector(".menu-board");
       if (board.getBoundingClientRect().top < 0) board.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+    // The open cart reaches down to the bottom of the Cart tab, so it reads as one shape with it
+    function fitCartPanel() {
+      const panel = document.getElementById("panel-cart");
+      if (panel.hidden) return;
+      panel.style.minHeight = "";
+      const reach = basket.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
+      if (reach > panel.offsetHeight) panel.style.minHeight = Math.ceil(reach) + "px";
+    }
+    addEventListener("resize", fitCartPanel);
     // Phones: the basket sits under the tabs. Computers: it peeks up from the bottom of the menu.
     const phoneMq = matchMedia("(max-width: 640px)");
     const placeBasket = () => (phoneMq.matches ? document.querySelector(".menu-board .size-options") : document.querySelector(".menu-panels")).append(basket);
