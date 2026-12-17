@@ -624,7 +624,7 @@
       // up to 3 minis and the sweet treat sit unwrapped in front. The list has the full count.
       // More than the picture can show (over 6 loaves or over 3 packs): add Grace's shopping bags, one per extra 6 loaves / 3 packs
       const bigCount = pics.filter(p => p.big).length, packCount = allPacks().length;
-      const extraBags = Math.min(3, Math.ceil(Math.max(0, bigCount - 6) / 6) + Math.ceil(Math.max(0, packCount - 3) / 3));
+      const extraBags = Math.min(3, Math.ceil(Math.max(0, bigCount - 6) / 4) + Math.ceil(Math.max(0, packCount - 3) / 3));
       const pileHtml = arrangeOrder(pics.filter(p => p.big).slice(0, 6), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)], allPacks().map(p => p.size), extraBags);
       document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);
       document.getElementById("cart-empty").hidden = pics.length + minis.length + allPacks().length > 0;
@@ -691,14 +691,17 @@
       // Loaves bunch into overlapping rows (back row higher), sized so the whole group stays in proportion
       const ROWS = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3] }[n] || [];
       const cols = Math.max(0, ...ROWS), dx = .7, lean = n === 4 || n === 6 ? .14 : 0, rowUp = .4;
-      const fitW = box ? 54 : 88, fitH = 60;
-      const w = n ? Math.min(n === 1 ? (box ? 36 : 50) : 42, fitW / (1 + (cols - 1) * dx + lean), fitH / (1.19 * (1 + (ROWS.length - 1) * rowUp))) : 0;
+      const fitW = box ? (bags ? 50 : 54) : 88, fitH = bags ? 40 : 60;
+      const BAG_W = 31; // with bags, everything is drawn to one real-life scale: a bag holds about 4 loaves
+      const w = n && bags ? BAG_W / 1.6 : n ? Math.min(n === 1 ? (box ? 36 : 50) : 42, fitW / (1 + (cols - 1) * dx + lean), fitH / (1.19 * (1 + (ROWS.length - 1) * rowUp))) : 0;
       const groupW = n ? w * (1 + (cols - 1) * dx + lean) : 0, groupH = n ? w * 1.19 * (1 + (ROWS.length - 1) * rowUp) : 0;
-      const bw = box ? (n ? Math.min(40, Math.max(30, w * 1.55)) : 50) : 0, gap = n && box ? -w * .08 : 0;
-      const left = (100 - groupW - gap - (n ? bw : 0)) / 2, cy = (fitH + 4) / 2;
+      const bw = box ? (bags ? BAG_W * .95 : n ? Math.min(40, Math.max(30, w * 1.55)) : 50) : 0, gap = n && box ? -w * .08 : 0;
+      const left0 = (100 - groupW - gap - (n ? bw : 0)) / 2, cy = bags ? H - 5 - groupH / 2 : (fitH + 4) / 2;
+      // With shopping bags (Grace's sketch): boxes in front on the left, loaves in front of the bags on the right
+      const boxLeft = bags > 0 && box && n, left = boxLeft ? left0 + bw + gap : left0;
       const spots = [];
       // One ground line: the front loaves, the lowest box and the minis/treats all rest on it
-      const G = n ? cy + groupH / 2 : 52;
+      const G = n ? cy + groupH / 2 : bags ? H - 5 : 52;
       ROWS.forEach((count, r) => {
         const front = r === ROWS.length - 1 && ROWS.length > 1, back = ROWS.length > 1 && !front;
         const rowW = w * (1 + (count - 1) * dx), shift = back ? lean * w : 0;
@@ -715,12 +718,12 @@
       });
       // Packs: Grace's filled box drawings stacked on top of each other (up to 3 drawn)
       if (box) {
-        const k = Math.min(boxes.length, 3), bx = n ? left + groupW + gap + bw / 2 : smalls.length ? 66 : 50, step = bw * .3, base = G - bw * .34; // lowest box sits on the same surface as the front loaves
+        const k = Math.min(boxes.length, 3), bx = boxLeft ? left0 + bw / 2 : n ? left + groupW + gap + bw / 2 : bags ? 36 : smalls.length ? 66 : 50, step = bw * .3, base = G - bw * .34; // lowest box sits on the same surface as the front loaves
         boxes.slice(0, 3).forEach((sz, i) => out.push(`<img class="loose box" src="assets/pack-box${sz}.webp" alt="" style="left:${bx + (i % 2 ? 2 : -1)}%;` +
           `top:${((base - i * step) / H * 100).toFixed(2)}%;width:${bw}%;z-index:${4 + i};transform:translate(-50%,-50%) rotate(${[-3, 2, -1][i]}deg)" />`));
       }
       // Minis come in Grace's tied bag too (no tag); treats stay loose. Everything rests on the ground line.
-      const sw = n ? 15 : box ? 22 : 28;
+      const sw = bags ? BAG_W * .42 : n ? 15 : box ? 22 : 28;
       const mid = n ? left + groupW / 2 : box ? 30 : 50, half = Math.min(n ? groupW / 2 : 26, (smalls.length - 1) * sw * (n ? .36 : .5) + sw / 2);
       spread(smalls.length, sw, mid - half, mid + half).forEach((x, i) => {
         const it = smalls[i], rot = Math.round(rnd(i, 5) * 10 - 5), flip = i % 2 === 1;
@@ -737,11 +740,13 @@
           `<img class="w-wrap" src="assets/${MINI_BAG === "over" ? "mini-bag-white-on-top" : "mini-bag"}.webp" alt="" /></span></span>`);
       });
       if (bags) {
-        // Shopping bags stand at the back left on the same ground line; the rest of the order shrinks to make room
-        const bagW = 26, bagH = bagW * 843 / 642, bagsW = bagW * (1 + (bags - 1) * .5), sx = (100 - bagsW * .8) / 100;
-        const bagHtml = Array.from({ length: bags }, (_, i) => `<img class="loose shop-bag" src="assets/shop-bag.webp" alt="" style="left:${(2 + bagW / 2 + i * bagW * .5).toFixed(2)}%;` +
-          `top:${((G - bagH / 2 - (bags - 1 - i) * 1.5) / H * 100).toFixed(2)}%;width:${bagW}%;z-index:${i};transform:translate(-50%,-50%) rotate(${[-2, 3, -1][i]}deg)" />`).join("");
-        return bagHtml + `<span class="pile-shift" style="transform-origin:100% ${(G / H * 100).toFixed(2)}%;transform:scale(${sx.toFixed(3)})">${out.join("")}</span>`;
+        // Shopping bags stand side by side at the back, behind the loaves, a little higher than the ground line
+        const bagW = BAG_W, bagH = bagW * 843 / 642, c = n ? left + groupW / 2 : 66, step = bagW * .78;
+        for (let i = 0; i < bags; i++) {
+          const x = c + (i - (bags - 1) / 2) * step;
+          out.unshift(`<img class="loose shop-bag" src="assets/shop-bag.webp" alt="" style="left:${x.toFixed(2)}%;` +
+            `top:${((G - 4 - bagH / 2 - (i % 2) * 1.5) / H * 100).toFixed(2)}%;width:${bagW}%;z-index:0;transform:translate(-50%,-50%) rotate(${[-2, 3, -1][i]}deg)" />`);
+        }
       }
       return out.join("");
     }
