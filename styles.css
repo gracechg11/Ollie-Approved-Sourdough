@@ -1016,3 +1016,17 @@ body.nav-open { overflow: hidden; }
   .menu-toggle { width: 44px; height: 44px; padding: 11px 10px; gap: 6px; }
   .menu-toggle span { height: 2.5px; }
 }
+
+/* Cart groups: loaves, minis and packs each stay together; long carts get two columns on wide screens */
+.cart-list li.cart-group { display: block; padding: 0; border: 0; }
+.cart-list .cart-group > ul { list-style: none; margin: 0; padding: 0; }
+@media (min-width: 900px) {
+  .cart-panel .cart-list.two-col { max-width: 1040px; columns: 2; column-gap: 2.5rem; }
+  .cart-list.two-col .cart-group { break-inside: avoid; display: block; margin-bottom: .4rem; }
+}
+/* + and − sit dead centre in their circles */
+.stepper button { display: inline-flex; align-items: center; justify-content: center; padding: 0; line-height: 0; font-family: system-ui, -apple-system, sans-serif; }
+/* Wide computer screens: one column per category when the order has loaves, minis and packs */
+@media (min-width: 1200px) {
+  .cart-panel .cart-list.two-col.three-col { max-width: none; columns: 3; column-gap: 2rem; }
+}
