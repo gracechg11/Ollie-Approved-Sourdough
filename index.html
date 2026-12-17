@@ -688,7 +688,7 @@
       // Up to 3 loaves stand out front (2 beside a box stack, a 3rd in front); more than 3 loaves, or more than 3 packs, brings out a bag
       const bags = Math.min(2, (allLoaves.length > 3 ? Math.ceil((allLoaves.length - 3) / 4) : 0) + (boxes.length > 3 ? 1 : 0));
       const loaves = allLoaves.slice(0, hasBox && bags ? 2 : 3), n = loaves.length; // with boxes and bags only 2 loaves stand out
-      const L = 1, BAG = 1.48, BOX = bags ? 1.25 : 1.6, MINI = .6;
+      const L = 1, BAG = 1.48, BOX = bags && allLoaves.length ? 1.25 : 1.6, MINI = .6;
       const put = (kind, x, b, w, z, extra = {}) => items.push({ kind, x, b, w, z, ...extra });
       let spots = [], miniSpots = [];
       if (hasBox) {
@@ -698,7 +698,7 @@
         if (bags) {
           // Grace: with bags the loaves stand either side of the box stack
           spots = [[-sp * BOX, 0], [sp * BOX, .02], [0, .14]];
-          miniSpots = !n ? [[-sp * BOX, 0], [sp * BOX, .02], [0, .14]] : ms === 1 ? [[-1.45, .06]] : ms === 2 ? [[-1.6, .1], [1.35, .12]] : [[-1.6, .1], [0, .14], [.55, .18]];
+          miniSpots = !n ? (ms === 1 ? [[.85, 0]] : ms === 2 ? [[.8, -.05], [.32, .2]] : [[.85, -.3], [.43, 0], [1.3, 0]]) : ms === 1 ? [[-1.45, .06]] : ms === 2 ? [[-1.6, .1], [1.35, .12]] : [[-1.6, .1], [0, .14], [.55, .18]];
         } else if (n === 3 && ms) {
           // Grace: two loaves on the left (one raised behind), one on the right, minis tucked in front
           spots = [[-1.2, -.5], [-1.85, 0], [.87, .02]];
@@ -707,9 +707,9 @@
           // Grace: boxes on the left, loaves tucked in on the right (1, a pair, a diagonal pair or a triangle)
           spots = n === 1 ? [[1.0, -.2]] : n === 2 ? [[1.28, -.5], [.72, .1]] : [[1.12, -.63], [.9, 0], [1.95, 0]];
           // minis on their own take the loaves' spots, just smaller
-          miniSpots = n ? [[-.3, .15], [.2, .17], [-.75, .17]] : ms === 1 ? [[.85, -.1]] : ms === 2 ? [[1.02, -.32], [.68, .06]] : [[.92, -.4], [.72, 0], [1.34, 0]];
+          miniSpots = n ? [[-.3, .15], [.2, .17], [-.75, .17]] : ms === 1 ? [[.85, 0]] : ms === 2 ? [[.8, -.05], [.32, .2]] : [[.85, -.3], [.43, 0], [1.3, 0]];
         }
-        if (bags === 1) put("bag", -.9 * BOX, -.15, BAG, 0, { rot: -3, flip: true });
+        if (bags === 1) put("bag", n ? -.9 * BOX : -1.5, n ? -.15 : -.05, n ? BAG : 1.3, 0, { rot: -3, flip: true });
         if (bags === 2) { put("bag", -1.45 * BOX, -.3, BAG, 0, { rot: -3, flip: true }); put("bag", 1.17 * BOX, -.32, BAG, 0, { rot: 3 }); }
       } else {
         // 1 loaf, a pair, or a triangle with the back loaf raised; with bags the loaves sit in front, right of the bags
