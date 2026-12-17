@@ -676,20 +676,22 @@
       const rnd = (i, k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233 + loaves.length * 3.7) * 43758.5453; return x - Math.floor(x); };
       const spread = (n, w, lo = 2, hi = 98) => n === 1 ? [50] : Array.from({ length: n }, (_, i) => lo + w / 2 + (hi - lo - w) * i / (n - 1));
       const n = loaves.length;
-      let spots = [];
-      if (n === 4) {
-        // Grace's sketch: two columns, back loaf up and a little right, front loaf overlapping below
-        [[34, 22, 36, 1], [73, 22, 36, 1], [27, 44, 38, 2], [66, 44, 38, 2]].forEach(([x, y, w, z]) => spots.push({ x, y, w, z }));
-      } else if (n && n <= 4) {
-        const w = [0, 54, 46, 36, 28][n], ys = { 1: [33], 2: [36, 34], 3: [38, 32, 38], 4: [36, 32, 37, 33] }[n];
-        spread(n, w, n === 1 ? 0 : 4, n === 1 ? 100 : 96).forEach((x, i) => spots.push({ x, y: ys[i], w, z: n === 3 && i === 1 ? 2 : 1 }));
-      } else if (n) {
-        const back = 3, front = n - back, w = 27;
-        spread(back, w, 4, 96).forEach(x => spots.push({ x, y: 25, w, z: 1 }));
-        (front === 2 ? [34, 66] : [22, 50, 78]).forEach(x => spots.push({ x, y: 47, w, z: 2 }));
-      }
-      // With packs in the order, the loaves stay together on the left and the boxes stack on the right
-      if (box && n) spots = spots.map(s => ({ ...s, x: 28 + (s.x - 50) * .44, w: s.w * .64, y: 31 + (s.y - 33) * .8 }));
+      // Loaves bunch into overlapping rows (back row higher), sized so the whole group stays in proportion
+      const ROWS = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3] }[n] || [];
+      const cols = Math.max(0, ...ROWS), dx = .7, lean = n === 4 || n === 6 ? .14 : 0, rowUp = .4;
+      const fitW = box ? 54 : 88, fitH = smalls.length ? 50 : 62;
+      const w = n ? Math.min(n === 1 ? (box ? 36 : 50) : 42, fitW / (1 + (cols - 1) * dx + lean), fitH / (1.19 * (1 + (ROWS.length - 1) * rowUp))) : 0;
+      const groupW = n ? w * (1 + (cols - 1) * dx + lean) : 0, groupH = n ? w * 1.19 * (1 + (ROWS.length - 1) * rowUp) : 0;
+      const bw = box ? (n ? Math.min(40, Math.max(30, w * 1.55)) : 50) : 0, gap = n && box ? -w * .08 : 0;
+      const left = (100 - groupW - gap - (n ? bw : 0)) / 2, cy = (fitH + 4) / 2;
+      const spots = [];
+      ROWS.forEach((count, r) => {
+        const front = r === ROWS.length - 1 && ROWS.length > 1, back = ROWS.length > 1 && !front;
+        const rowW = w * (1 + (count - 1) * dx), shift = back ? lean * w : 0;
+        const x0 = left + (groupW - lean * w - rowW) / 2 + shift + w / 2;
+        const y = cy - groupH / 2 + w * 1.19 / 2 + r * w * 1.19 * rowUp;
+        for (let c = 0; c < count; c++) spots.push({ x: x0 + c * w * dx, y, w, z: r + 1 + (n === 3 && c === 1 ? 1 : 0) });
+      });
       loaves.forEach((b, i) => {
         const s = spots[i], alt = n === 6 ? false : n === 4 ? (i + (i >> 1)) % 2 === 1 : i % 2 === 1, flipBag = alt, flipBread = alt, rot = Math.round(rnd(i, 3) * 16 - 8);
         out.push(`<span class="wrapped" style="left:${s.x}%;top:${(s.y / H * 100).toFixed(2)}%;width:${s.w}%;z-index:${s.z};transform:translate(-50%,-50%) rotate(${rot}deg)">` +
@@ -699,12 +701,12 @@
       });
       // Packs: Grace's filled box drawings stacked on top of each other (up to 3 drawn)
       if (box) {
-        const k = Math.min(boxes.length, 3), bw = n ? 38 : 50, bx = n ? 76 : 50, step = bw * .3, base = 36 + (k - 1) * step / 2;
+        const k = Math.min(boxes.length, 3), bx = n ? left + groupW + gap + bw / 2 : 50, step = bw * .3, base = cy + (k - 1) * step / 2;
         boxes.slice(0, 3).forEach((sz, i) => out.push(`<img class="loose box" src="assets/pack-box${sz}.webp" alt="" style="left:${bx + (i % 2 ? 2 : -1)}%;` +
           `top:${((base - i * step) / H * 100).toFixed(2)}%;width:${bw}%;z-index:${4 + i};transform:translate(-50%,-50%) rotate(${[-3, 2, -1][i]}deg)" />`));
       }
       const sw = n ? 15 : 24, sy = n ? 58 : 36;
-      const mid = box ? (n ? 34 : 50) : 50, half = box ? smalls.length * 6 : n ? smalls.length * 9 : smalls.length * 13;
+      const mid = box && n ? left + groupW / 2 : 50, half = box ? smalls.length * 6 : n ? smalls.length * 9 : smalls.length * 13;
       spread(smalls.length, sw, mid - half, mid + half)
         .forEach((x, i) => out.push(`<img class="loose" src="${smalls[i].src}" alt="" style="left:${x}%;top:${((sy + (i % 2) * 2) / H * 100).toFixed(2)}%;width:${sw}%;` +
           `transform:translate(-50%,-50%) rotate(${Math.round(rnd(i, 5) * 30 - 15)}deg)${rnd(i, 6) < .5 ? " scaleX(-1)" : ""}" />`));
