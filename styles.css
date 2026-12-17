@@ -969,5 +969,5 @@ body.nav-open { overflow: hidden; }
 .cart-panel { position: relative; isolation: isolate; }
 .cart-panel::before {
   content: ""; position: absolute; inset: 3.2rem 0 0; z-index: -1; pointer-events: none;
-  background: url("assets/basket-top.webp") center 40% / 92% auto no-repeat; opacity: .3;
+  background: url("assets/basket-top-tall.webp") center 45% / auto 88% no-repeat; opacity: .3;
 }
