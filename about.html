@@ -149,20 +149,59 @@
       </div>
     </section>
 
-    <!-- Add-ins & allergens -->
-    <section class="slate flavors-section" aria-labelledby="addins-title">
-      <div class="container">
-        <div class="section-head">
+    <!-- Flavors: pick one on the left, its details show in the big panel -->
+    <section id="flavors" class="slate flavors-section" aria-labelledby="flavors-title">
+      <div class="container flavor-shop">
+        <div class="flavor-intro">
           <span class="eyebrow">Flavors</span>
-          <h2 id="addins-title">What's in each flavor</h2>
+          <h2 id="flavors-title">What's in each flavor</h2>
+          <p>One dough, four loaves</p>
         </div>
-        <div class="addins-grid">
-          <button type="button" class="addin-card" data-flavor="pretzel" aria-haspopup="dialog"><img src="assets/bread-pretzel-bun.webp" alt="" /><div><strong>Pretzel Bun</strong><span>Dipped in a food-grade lye bath and topped with pretzel salt</span><span class="see-all">See all ingredients &rarr;</span></div></button>
-          <button type="button" class="addin-card" data-flavor="classic" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Classic Loaf</strong><span>Just the four base ingredients</span><span class="see-all">See all ingredients &rarr;</span></div></button>
-          <button type="button" class="addin-card" data-flavor="honey-walnut" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Honey Walnut</strong><span>Honey and toasted walnuts</span><span class="see-all">See all ingredients &rarr;</span></div></button>
-          <button type="button" class="addin-card" data-flavor="blueberry-lemon" aria-haspopup="dialog"><img src="assets/bread-mock-loaf.webp" alt="" /><div><strong>Blueberry Lemon</strong><span>Dried blueberries and fresh lemon zest</span><span class="see-all">See all ingredients &rarr;</span></div></button>
+
+        <div class="flavor-tabs" role="tablist" aria-label="Flavors" aria-orientation="vertical">
+          <button type="button" role="tab" id="tab-pretzel" data-flavor="pretzel" aria-controls="flavor-panel" aria-selected="true"><span class="ft-name">Pretzel Bun</span><span class="ft-pic"><img src="assets/bread-pretzel-bun.webp" alt="" /></span></button>
+          <button type="button" role="tab" id="tab-classic" data-flavor="classic" aria-controls="flavor-panel" aria-selected="false" tabindex="-1"><span class="ft-name">Classic Loaf</span><span class="ft-pic"><img src="assets/bread-mock-loaf.webp" alt="" /></span></button>
+          <button type="button" role="tab" id="tab-honey-walnut" data-flavor="honey-walnut" aria-controls="flavor-panel" aria-selected="false" tabindex="-1"><span class="ft-name">Honey Walnut</span><span class="ft-pic"><img src="assets/bread-mock-loaf.webp" alt="" /></span></button>
+          <button type="button" role="tab" id="tab-blueberry-lemon" data-flavor="blueberry-lemon" aria-controls="flavor-panel" aria-selected="false" tabindex="-1"><span class="ft-name">Blueberry Lemon</span><span class="ft-pic"><img src="assets/bread-mock-loaf.webp" alt="" /></span></button>
         </div>
-        <div class="allergen" role="note" style="margin-top:1.5rem"><strong>Allergens:</strong> every bake contains <strong>wheat (gluten)</strong>. Our kitchen also handles tree nuts and dairy, so cross-contact is possible. Please mention allergies when you order.</div>
+
+        <div class="flavor-panel" id="flavor-panel" role="tabpanel" aria-labelledby="tab-pretzel" aria-live="polite">
+          <div class="fp-media">
+            <div class="fp-photo"><img id="fp-img" src="assets/bread-pretzel-bun.webp" alt="Pretzel Bun" width="900" height="764" /></div>
+            <div class="fp-views">
+              <button type="button" class="fp-arrow" id="fp-prev" aria-label="Previous flavor">&lsaquo;</button>
+              <span class="fp-count" id="fp-count">1 / 4</span>
+              <button type="button" class="fp-arrow" id="fp-next" aria-label="Next flavor">&rsaquo;</button>
+            </div>
+          </div>
+
+          <div class="fp-info">
+            <h3 id="fp-name">Pretzel Bun</h3>
+            <p class="fp-price"><span id="fp-price">$8</span> <small>500g loaf &middot; minis <span id="fp-mini">$3</span></small></p>
+            <p class="fp-desc" id="fp-desc"></p>
+            <div class="fp-opts">
+              <div>
+                <span class="fp-label" id="fp-recipe-label">Recipe</span>
+                <div class="fp-recipe" role="radiogroup" aria-labelledby="fp-recipe-label">
+                  <button type="button" role="radio" data-recipe="classic" aria-checked="true">Classic</button>
+                  <button type="button" role="radio" data-recipe="organic" aria-checked="false">Organic</button>
+                </div>
+              </div>
+              <a class="btn" href="index.html#hungry">Order this loaf</a>
+            </div>
+            <span class="fp-label">Ingredients</span>
+            <ul class="fp-ings" id="fp-ings"></ul>
+            <p class="fp-contains" id="fp-contains"></p>
+          </div>
+
+          <div class="fp-others">
+            <span class="fp-label">Other flavors</span>
+            <div class="fp-others-row" id="fp-others"></div>
+          </div>
+        </div>
+      </div>
+      <div class="container">
+        <div class="allergen" role="note"><strong>Allergens:</strong> every bake contains <strong>wheat (gluten)</strong>. Our kitchen also handles tree nuts and dairy, so cross-contact is possible. Please mention allergies when you order.</div>
       </div>
     </section>
 
@@ -211,38 +250,6 @@
     <p class="footer-links"><a href="policies.html">Ordering, allergen &amp; privacy policies</a></p>
     <p>&copy; <span id="year">2026</span> Ollie Approved Sourdough</p>
   </footer>
-  <dialog class="flavor-dialog" id="flavor-pretzel" aria-labelledby="flavor-pretzel-title">
-    <button type="button" class="dialog-close" aria-label="Close">&times;</button>
-    <img src="assets/bread-pretzel-bun.webp" alt="Pretzel Bun" />
-    <h3 id="flavor-pretzel-title">Pretzel Bun</h3>
-    <p class="dialog-sub">Full ingredient list</p>
-    <ul><li>Bread flour (organic if you choose organic)</li><li>Stone-ground whole wheat flour</li><li>Filtered water</li><li>Sea salt</li><li>Wild sourdough starter (flour, water)</li><li>Food-grade lye bath for the crust (it bakes off completely)</li><li>Pretzel salt</li></ul>
-    <p class="dialog-allergen"><strong>Contains:</strong> Wheat (gluten). Made in a kitchen that also handles tree nuts and dairy.</p>
-  </dialog>
-  <dialog class="flavor-dialog" id="flavor-classic" aria-labelledby="flavor-classic-title">
-    <button type="button" class="dialog-close" aria-label="Close">&times;</button>
-    <img src="assets/bread-mock-loaf.webp" alt="Classic Loaf" />
-    <h3 id="flavor-classic-title">Classic Loaf</h3>
-    <p class="dialog-sub">Full ingredient list</p>
-    <ul><li>Bread flour (organic if you choose organic)</li><li>Stone-ground whole wheat flour</li><li>Filtered water</li><li>Sea salt</li><li>Wild sourdough starter (flour, water)</li></ul>
-    <p class="dialog-allergen"><strong>Contains:</strong> Wheat (gluten). Made in a kitchen that also handles tree nuts and dairy.</p>
-  </dialog>
-  <dialog class="flavor-dialog" id="flavor-honey-walnut" aria-labelledby="flavor-honey-walnut-title">
-    <button type="button" class="dialog-close" aria-label="Close">&times;</button>
-    <img src="assets/bread-mock-loaf.webp" alt="Honey Walnut" />
-    <h3 id="flavor-honey-walnut-title">Honey Walnut</h3>
-    <p class="dialog-sub">Full ingredient list</p>
-    <ul><li>Bread flour (organic if you choose organic)</li><li>Stone-ground whole wheat flour</li><li>Filtered water</li><li>Sea salt</li><li>Wild sourdough starter (flour, water)</li><li>Honey</li><li>Toasted walnuts</li></ul>
-    <p class="dialog-allergen"><strong>Contains:</strong> Wheat (gluten), tree nuts (walnuts). Made in a kitchen that also handles tree nuts and dairy.</p>
-  </dialog>
-  <dialog class="flavor-dialog" id="flavor-blueberry-lemon" aria-labelledby="flavor-blueberry-lemon-title">
-    <button type="button" class="dialog-close" aria-label="Close">&times;</button>
-    <img src="assets/bread-mock-loaf.webp" alt="Blueberry Lemon" />
-    <h3 id="flavor-blueberry-lemon-title">Blueberry Lemon</h3>
-    <p class="dialog-sub">Full ingredient list</p>
-    <ul><li>Bread flour (organic if you choose organic)</li><li>Stone-ground whole wheat flour</li><li>Filtered water</li><li>Sea salt</li><li>Wild sourdough starter (flour, water)</li><li>Dried blueberries</li><li>Fresh lemon zest</li></ul>
-    <p class="dialog-allergen"><strong>Contains:</strong> Wheat (gluten). Made in a kitchen that also handles tree nuts and dairy.</p>
-  </dialog>
   <script>
     // Always open the About page at the top (or at the linked section), even if
     // Safari tries to restore an old scroll spot or images shift the page while loading.
@@ -261,13 +268,64 @@
       addEventListener("pageshow", (e) => { if (e.persisted) { touched = false; settle(); } });
     })();
     document.getElementById("year").textContent = new Date().getFullYear();
-    // Flavor cards open a pop-up with the full ingredient list
-    document.querySelectorAll("[data-flavor]").forEach(btn => btn.addEventListener("click", () =>
-      document.getElementById("flavor-" + btn.dataset.flavor).showModal()));
-    document.querySelectorAll(".flavor-dialog").forEach(d => {
-      d.querySelector(".dialog-close").addEventListener("click", () => d.close());
-      d.addEventListener("click", e => { if (e.target === d) d.close(); }); // click outside to close
-    });
+    // Flavors: tabs on the left fill the big panel. Prices match PRICES in index.html.
+    (function () {
+      const base = ["Bread flour", "Stone-ground whole wheat flour", "Filtered water", "Sea salt", "Wild sourdough starter (flour, water)"];
+      const FLAVORS = [
+        { id: "pretzel", name: "Pretzel Bun", photo: "assets/bread-pretzel-bun.webp", loaf: 8, flavored: false,
+          desc: "Deep mahogany crust, soft chewy middle, flaky salt. Dipped in a food-grade lye bath before baking.",
+          extras: [["Food-grade lye bath for the crust (it bakes off completely)"], ["Pretzel salt"]], nuts: false },
+        { id: "classic", name: "Classic Loaf", photo: "assets/bread-mock-loaf.webp", loaf: 8, flavored: false,
+          desc: "Our everyday sourdough: crackly crust, tangy open crumb. Just the four base ingredients.",
+          extras: [], nuts: false },
+        { id: "honey-walnut", name: "Honey Walnut", photo: "assets/bread-mock-loaf.webp", loaf: 10, flavored: true,
+          desc: "Toasted walnuts folded through the dough with a drizzle of local honey.",
+          extras: [["Honey", 1], ["Toasted walnuts", 1]], nuts: true },
+        { id: "blueberry-lemon", name: "Blueberry Lemon", photo: "assets/bread-mock-loaf.webp", loaf: 10, flavored: true,
+          desc: "Bright lemon zest with sweet dried blueberries.",
+          extras: [["Dried blueberries", 1], ["Fresh lemon zest", 1]], nuts: false }
+      ];
+      const money = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
+      const $ = id => document.getElementById(id);
+      const tabs = [...document.querySelectorAll(".flavor-tabs [role=tab]")];
+      let cur = 0, organic = false;
+
+      const render = () => {
+        const f = FLAVORS[cur];
+        tabs.forEach((t, i) => { t.setAttribute("aria-selected", i === cur); t.tabIndex = i === cur ? 0 : -1; });
+        $("flavor-panel").setAttribute("aria-labelledby", "tab-" + f.id);
+        $("fp-img").src = f.photo; $("fp-img").alt = f.name;
+        $("fp-count").textContent = (cur + 1) + " / " + FLAVORS.length;
+        $("fp-name").textContent = f.name;
+        $("fp-price").textContent = money(f.loaf + (organic ? 2 : 0));
+        $("fp-mini").textContent = money(3 + (f.flavored ? 1 : 0) + (organic ? .5 : 0));
+        $("fp-desc").textContent = f.desc;
+        const flour = organic ? ["Certified organic bread flour", "Certified organic stone-ground whole wheat flour"] : ["Unbleached bread flour", "Stone-ground whole wheat flour"];
+        const ings = [...flour, ...base.slice(2), ...f.extras.map(([n, org]) => organic && org ? "Organic " + n.toLowerCase() : n)];
+        $("fp-ings").innerHTML = ings.map((n, i) => `<li${i >= base.length ? ' class="extra"' : ""}>${n}</li>`).join("");
+        $("fp-contains").innerHTML = "<strong>Contains:</strong> Wheat (gluten)" + (f.nuts ? ", tree nuts (walnuts)" : "") + ".";
+        $("fp-others").innerHTML = FLAVORS.map((o, i) => i === cur ? "" :
+          `<button type="button" class="fp-other" data-i="${i}"><span class="ft-pic"><img src="${o.photo}" alt="" /></span><span>${o.name}</span></button>`).join("");
+      };
+      const go = (i, focus) => { cur = (i + FLAVORS.length) % FLAVORS.length; render(); if (focus) tabs[cur].focus(); };
+
+      tabs.forEach((t, i) => {
+        t.addEventListener("click", () => go(i));
+        t.addEventListener("keydown", e => {
+          const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (step) { e.preventDefault(); go(cur + step, true); }
+        });
+      });
+      $("fp-prev").addEventListener("click", () => go(cur - 1));
+      $("fp-next").addEventListener("click", () => go(cur + 1));
+      document.querySelectorAll(".fp-recipe [role=radio]").forEach(b => b.addEventListener("click", () => {
+        organic = b.dataset.recipe === "organic";
+        document.querySelectorAll(".fp-recipe [role=radio]").forEach(r => r.setAttribute("aria-checked", r === b));
+        render();
+      }));
+      $("fp-others").addEventListener("click", e => { const b = e.target.closest(".fp-other"); if (b) go(+b.dataset.i); });
+      render();
+    })();
   
     // Line up the logo pattern across neighbouring sections so it flows without seams
     const alignPattern = () => document.querySelectorAll(".pattern-bg").forEach(el => {
