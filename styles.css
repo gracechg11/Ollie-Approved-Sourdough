@@ -951,3 +951,11 @@ body.nav-open { overflow: hidden; }
 .cart-pile img.loose { position: absolute; margin: 0; max-width: none; z-index: 5; }
 .cart-pile:empty { aspect-ratio: auto; height: 0; }
 .size-btn[hidden] { display: none !important; }
+
+/* Pack: Grace's bakery box drawings, minis in the window, Ollie seal on the front */
+.menu-board .size-art .pack-pic { width: 92px; height: auto; }
+.box-art.pic { height: 150px; display: flex; justify-content: center; align-items: center; }
+.box-art.pic img { width: auto; height: 100%; max-width: 100%; }
+@media (max-width: 640px) {
+  .menu-board .size-art .pack-pic { width: 58px; }
+}
