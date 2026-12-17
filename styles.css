@@ -975,5 +975,5 @@ body.nav-open { overflow: hidden; }
 @media (min-width: 641px) {
   .cart-panel .cart-list, .cart-panel .cart-total, .cart-panel .cart-checkout { max-width: 560px; margin-inline: auto; }
   .cart-panel .cart-checkout { display: block; text-align: center; }
-  .cart-panel::before { background-image: url("assets/basket-top.webp"); background-size: auto 108%; background-position: center 50%; }
+  .cart-panel::before { background-image: url("assets/basket-top.webp"); background-size: auto 96%; background-position: center 50%; }
 }
