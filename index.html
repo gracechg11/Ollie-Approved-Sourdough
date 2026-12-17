@@ -628,19 +628,24 @@
 
       // Cart panel list: each line with − / + (a box can only be removed whole)
       const rows = [];
-      PRODUCTS.forEach(p => { if (state.loaf[p.id]) rows.push({ key: "loaf:" + p.id, pic: p.photo, name: /loaf/i.test(p.name) ? p.name : `${p.name} loaf`, n: state.loaf[p.id], each: loafPrice(p.id) }); });
-      PRODUCTS.forEach(p => { if (state.minis[p.id]) rows.push({ key: "mini:" + p.id, pic: p.photo, small: true, name: `${p.name} mini`, n: state.minis[p.id], each: miniPrice(p.id) }); });
+      PRODUCTS.forEach(p => { if (state.loaf[p.id]) rows.push({ cat: "loaf", key: "loaf:" + p.id, pic: p.photo, name: /loaf/i.test(p.name) ? p.name : `${p.name} loaf`, n: state.loaf[p.id], each: loafPrice(p.id) }); });
+      PRODUCTS.forEach(p => { if (state.minis[p.id]) rows.push({ cat: "mini", key: "mini:" + p.id, pic: p.photo, small: true, name: `${p.name} mini`, n: state.minis[p.id], each: miniPrice(p.id) }); });
       const packNote = items => PRODUCTS.filter(p => items[p.id]).map(p => `${items[p.id]} ${p.name}`).join(", ");
-      state.packs.forEach((p, i) => rows.push({ key: "pack:" + i, pic: `assets/pack-box${p.size}.webp`, name: `Box of ${p.size} minis`, note: packNote(p.items), n: p.qty, each: boxPrice(p.size) }));
-      if (boxCount()) rows.push({ key: "box", pic: `assets/pack-box${state.box.size}.webp`, name: `Box of ${state.box.size} minis`, note: packNote(state.box.items) + (boxCount() < state.box.size ? `, ${state.box.size - boxCount()} more to pick` : ""), n: 1, each: boxPrice(state.box.size), whole: boxCount() < state.box.size });
-      if (state.treat.qty) rows.push({ key: "treat", pic: "assets/bread-pretzel-bun.webp", small: true, name: TREAT.name, n: state.treat.qty, each: PRICES.treat });
+      state.packs.forEach((p, i) => rows.push({ cat: "pack", key: "pack:" + i, pic: `assets/pack-box${p.size}.webp`, name: `Box of ${p.size} minis`, note: packNote(p.items), n: p.qty, each: boxPrice(p.size) }));
+      if (boxCount()) rows.push({ cat: "pack", key: "box", pic: `assets/pack-box${state.box.size}.webp`, name: `Box of ${state.box.size} minis`, note: packNote(state.box.items) + (boxCount() < state.box.size ? `, ${state.box.size - boxCount()} more to pick` : ""), n: 1, each: boxPrice(state.box.size), whole: boxCount() < state.box.size });
+      if (state.treat.qty) rows.push({ cat: "treat", key: "treat", pic: "assets/bread-pretzel-bun.webp", small: true, name: TREAT.name, n: state.treat.qty, each: PRICES.treat });
       const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-      document.getElementById("cart-list").innerHTML = rows.length ? rows.map(r => `
+      const rowHtml = r => `
         <li><img class="cart-thumb${r.small ? " small" : ""}" src="${r.pic}" alt="" /><span class="cart-name">${esc(r.name)}${r.note ? `<small class="cart-note">${r.note.split(", ").map(esc).join("<br>")}</small>` : ""}</span>
           <span class="stepper qty">${r.whole
             ? `<button type="button" data-cart="${r.key}" data-d="-1" aria-label="Remove ${esc(r.name)}">&times;</button>`
             : `<button type="button" data-cart="${r.key}" data-d="-1" aria-label="Remove one ${esc(r.name)}">&minus;</button><output>${r.n}</output><button type="button" data-cart="${r.key}" data-d="1" aria-label="Add one ${esc(r.name)}">+</button>`}</span>
-          <span class="cart-price">${money(r.n * r.each)}</span></li>`).join("")
+          <span class="cart-price">${money(r.n * r.each)}</span></li>`;
+      // Long carts split into two columns on wide screens; each category (loaves, minis, packs) stays together
+      const list = document.getElementById("cart-list");
+      list.classList.toggle("two-col", rows.length > 5);
+      list.innerHTML = rows.length ? ["loaf", "mini", "pack", "treat"].map(c => rows.filter(r => r.cat === c)).filter(g => g.length)
+        .map(g => `<li class="cart-group"><ul>${g.map(rowHtml).join("")}</ul></li>`).join("")
         : `<li class="empty">Nothing yet. Tap a bread to add it.</li>`;
       fitCartPanel();
       document.getElementById("cart-total").textContent = rows.length ? `Total: ${money(orderTotal())}` : "";
