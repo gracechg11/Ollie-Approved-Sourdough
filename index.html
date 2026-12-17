@@ -132,9 +132,6 @@
           <!-- Panel: cart (phones open it from the Cart tab) -->
           <div class="menu-panel cart-panel" id="panel-cart" hidden>
             <div class="panel-head"><h3>Your cart</h3></div>
-            <div class="cart-scene small-scene" aria-hidden="true">
-              <div class="cart-pile"></div>
-            </div>
             <ul class="cart-list" id="cart-list"></ul>
             <p class="cart-total" id="cart-total"></p>
             <a class="btn cart-checkout" href="#order">Checkout</a>
@@ -556,9 +553,8 @@
     function bump() {
       basket.animate([{ transform: "scale(1)" }, { transform: "scale(1.15) rotate(-4deg)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
     }
-    // Computers: the basket goes to checkout. Phones: it opens the Cart tab.
+    // The basket opens the cart panel (on computers and phones).
     basket.addEventListener("click", () => {
-      if (!matchMedia("(max-width: 640px)").matches) return document.getElementById("order").scrollIntoView({ behavior: "smooth" });
       sizeBtns.forEach(b => { b.setAttribute("aria-expanded", "false"); document.getElementById(b.getAttribute("aria-controls")).hidden = true; });
       document.getElementById("panel-cart").hidden = false;
       basket.setAttribute("aria-expanded", "true");
@@ -617,13 +613,13 @@
 
       // Cart panel list: each line with − / + (a box can only be removed whole)
       const rows = [];
-      PRODUCTS.forEach(p => { if (state.loaf[p.id]) rows.push({ key: "loaf:" + p.id, name: `${p.name} loaf`, n: state.loaf[p.id], each: loafPrice(p.id) }); });
-      if (state.mini.qty) rows.push({ key: "mini", name: `Mini loaf (${state.mini.pref === "any" ? "any flavor" : nameOf(state.mini.pref)})`, n: state.mini.qty, each: miniPrice(state.mini.pref) });
-      if (boxCount()) rows.push({ key: "box", name: `Box of ${state.box.size} minis`, n: 1, each: boxPrice(state.box.size), whole: true });
-      if (state.treat.qty) rows.push({ key: "treat", name: TREAT.name, n: state.treat.qty, each: PRICES.treat });
+      PRODUCTS.forEach(p => { if (state.loaf[p.id]) rows.push({ key: "loaf:" + p.id, pic: p.photo, name: /loaf/i.test(p.name) ? p.name : `${p.name} loaf`, n: state.loaf[p.id], each: loafPrice(p.id) }); });
+      if (state.mini.qty) rows.push({ key: "mini", pic: state.mini.pref === "any" ? "assets/bread-mock-loaf.webp" : PRODUCTS.find(p => p.id === state.mini.pref).photo, small: true, name: `Mini loaf (${state.mini.pref === "any" ? "any flavor" : nameOf(state.mini.pref)})`, n: state.mini.qty, each: miniPrice(state.mini.pref) });
+      if (boxCount()) rows.push({ key: "box", pic: `assets/pack-box${state.box.size}.webp`, name: `Box of ${state.box.size} minis`, n: 1, each: boxPrice(state.box.size), whole: true });
+      if (state.treat.qty) rows.push({ key: "treat", pic: "assets/bread-pretzel-bun.webp", small: true, name: TREAT.name, n: state.treat.qty, each: PRICES.treat });
       const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
       document.getElementById("cart-list").innerHTML = rows.length ? rows.map(r => `
-        <li><span class="cart-name">${esc(r.name)}</span>
+        <li><img class="cart-thumb${r.small ? " small" : ""}" src="${r.pic}" alt="" /><span class="cart-name">${esc(r.name)}</span>
           <span class="stepper qty">${r.whole
             ? `<button type="button" data-cart="${r.key}" data-d="-1" aria-label="Remove ${esc(r.name)}">&times;</button>`
             : `<button type="button" data-cart="${r.key}" data-d="-1" aria-label="Remove one ${esc(r.name)}">&minus;</button><output>${r.n}</output><button type="button" data-cart="${r.key}" data-d="1" aria-label="Add one ${esc(r.name)}">+</button>`}</span>
