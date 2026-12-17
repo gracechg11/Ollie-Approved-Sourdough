@@ -603,13 +603,12 @@
       const photoOf = id => PRODUCTS.find(p => p.id === id).photo, pics = [], minis = [];
       PRODUCTS.forEach(p => { for (let i = 0; i < state.loaf[p.id]; i++) pics.push({ src: p.photo, big: true }); });
       for (let i = 0; i < state.mini.qty; i++) minis.push({ src: state.mini.pref === "any" ? "assets/bread-mock-loaf.webp" : photoOf(state.mini.pref) });
-      PRODUCTS.forEach(p => { for (let i = 0; i < state.box.items[p.id]; i++) minis.push({ src: p.photo }); });
       for (let i = 0; i < state.treat.qty; i++) pics.push({ src: "assets/bread-pretzel-bun.webp", treat: true });
       // Loaves come wrapped in Grace's tied bag and stand in a row (two staggered rows past 3);
       // up to 3 minis and the sweet treat sit unwrapped in front. The list has the full count.
-      const pileHtml = arrangeOrder(pics.filter(p => p.big).slice(0, 6), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)]);
+      const pileHtml = arrangeOrder(pics.filter(p => p.big).slice(0, 6), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)], boxCount() ? state.box.size : 0);
       document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);
-      document.getElementById("cart-empty").hidden = pics.length + minis.length > 0;
+      document.getElementById("cart-empty").hidden = pics.length + minis.length + boxCount() > 0;
 
       // Cart panel list: each line with − / + (a box can only be removed whole)
       const rows = [];
@@ -641,7 +640,7 @@
     // ---- Order picture: wrapped loaves in a row, minis in front -----------------------
     // Positions are % of a 1.45:1 scene (100 wide, 69 tall). Turns and flips come from a
     // fixed seed, so the same order always looks the same but each loaf sits a little differently.
-    function arrangeOrder(loaves, smalls) {
+    function arrangeOrder(loaves, smalls, box = 0) {
       const H = 100 / 1.45, out = [];
       const rnd = (i, k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233 + loaves.length * 3.7) * 43758.5453; return x - Math.floor(x); };
       const spread = (n, w, lo = 2, hi = 98) => n === 1 ? [50] : Array.from({ length: n }, (_, i) => lo + w / 2 + (hi - lo - w) * i / (n - 1));
@@ -662,8 +661,14 @@
           `<img class="w-bread${b.src.includes("pretzel") ? " pretzel" : ""}${flipBread ? " flipped" : ""}" src="${b.src}" alt="" />` +
           `<img class="w-wrap" src="assets/bread-wrap${flipBag ? "-flipped" : ""}.webp" alt="" /></span></span>`);
       });
+      // A pack shows Grace's filled box drawing, in front of any loaves
+      if (box) {
+        const bw = n === 1 ? 40 : n ? 46 : 62, bx = n === 1 ? 70 : smalls.length ? (n ? 36 : 40) : 50, by = n === 1 ? 56 : n ? 52 : 36;
+        out.push(`<img class="loose box" src="assets/pack-box${box}.webp" alt="" style="left:${bx}%;top:${(by / H * 100).toFixed(2)}%;width:${bw}%;z-index:4;transform:translate(-50%,-50%) rotate(-3deg)" />`);
+      }
       const sw = n ? 15 : 24, sy = n ? 58 : 36;
-      spread(smalls.length, sw, n ? 50 - smalls.length * 9 : 50 - smalls.length * 13, n ? 50 + smalls.length * 9 : 50 + smalls.length * 13)
+      const mid = box ? 78 : 50, half = box ? smalls.length * 6 : n ? smalls.length * 9 : smalls.length * 13;
+      spread(smalls.length, sw, mid - half, mid + half)
         .forEach((x, i) => out.push(`<img class="loose" src="${smalls[i].src}" alt="" style="left:${x}%;top:${((sy + (i % 2) * 2) / H * 100).toFixed(2)}%;width:${sw}%;` +
           `transform:translate(-50%,-50%) rotate(${Math.round(rnd(i, 5) * 30 - 15)}deg)${rnd(i, 6) < .5 ? " scaleX(-1)" : ""}" />`));
       return out.join("");
