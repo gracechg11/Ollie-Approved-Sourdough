@@ -696,11 +696,11 @@
       const BAG_W = bags ? Math.min(31, 92 / ((box ? 1.05 : 0) + 1 + (bags - 1) * .78)) : 31; // with bags, everything is drawn to one real-life scale: a bag holds about 4 loaves
       const w = n && bags ? BAG_W / 1.6 : n ? Math.min(n === 1 ? (box ? 36 : 50) : 42, fitW / (1 + (cols - 1) * dx + lean), fitH / (1.19 * (1 + (ROWS.length - 1) * rowUp))) : 0;
       const groupW = n ? w * (1 + (cols - 1) * dx + lean) : 0, groupH = n ? w * 1.19 * (1 + (ROWS.length - 1) * rowUp) : 0;
-      const bw = box ? (bags ? BAG_W * .95 : n ? Math.min(40, Math.max(30, w * 1.55)) : 50) : 0, gap = n && box ? -w * .08 : 0;
+      const bw = box ? (bags ? BAG_W * .95 : n ? Math.min(40, Math.max(30, w * 1.55)) : 50) : 0, gap = n && box ? -w * (bags ? .08 : .22) : 0;
       const left0 = (100 - groupW - gap - (n ? bw : 0)) / 2, cy = bags ? H - 5 - groupH / 2 : (fitH + 4) / 2;
       // With shopping bags (Grace's sketch): boxes in front on the left, loaves in front of the bags on the right
-      const bagsW = bags ? BAG_W * (1 + (bags - 1) * .78) : 0, start = (100 - (box ? bw + 3 : 0) - bagsW) / 2;
-      const bagC = start + (box ? bw + 3 : 0) + bagsW / 2;
+      const bagsW = bags ? BAG_W * (1 + (bags - 1) * .78) : 0, start = (100 - (box ? bw + 6 : 0) - bagsW) / 2;
+      const bagC = start + (box ? bw + 6 : 0) + bagsW / 2;
       const boxLeft = bags > 0 && box, left = bags ? bagC - groupW / 2 : left0;
       const spots = [];
       // One ground line: the front loaves, the lowest box and the minis/treats all rest on it
@@ -748,7 +748,7 @@
         for (let i = 0; i < bags; i++) {
           const x = c + (i - (bags - 1) / 2) * step;
           out.unshift(`<img class="loose shop-bag" src="assets/shop-bag.webp" alt="" style="left:${x.toFixed(2)}%;` +
-            `top:${((G - 4 - bagH / 2 - (i % 2) * 1.5) / H * 100).toFixed(2)}%;width:${bagW}%;z-index:0;transform:translate(-50%,-50%) rotate(${[-2, 3, -1][i]}deg)" />`);
+            `top:${((G - 11 - bagH / 2 - (i % 2) * 1.5) / H * 100).toFixed(2)}%;width:${bagW}%;z-index:0;transform:translate(-50%,-50%) rotate(${[-2, 3, -1][i]}deg)" />`);
         }
       }
       return out.join("");
