@@ -679,12 +679,14 @@
       // Loaves bunch into overlapping rows (back row higher), sized so the whole group stays in proportion
       const ROWS = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3] }[n] || [];
       const cols = Math.max(0, ...ROWS), dx = .7, lean = n === 4 || n === 6 ? .14 : 0, rowUp = .4;
-      const fitW = box ? 54 : 88, fitH = smalls.length ? 50 : 62;
+      const fitW = box ? 54 : 88, fitH = 60;
       const w = n ? Math.min(n === 1 ? (box ? 36 : 50) : 42, fitW / (1 + (cols - 1) * dx + lean), fitH / (1.19 * (1 + (ROWS.length - 1) * rowUp))) : 0;
       const groupW = n ? w * (1 + (cols - 1) * dx + lean) : 0, groupH = n ? w * 1.19 * (1 + (ROWS.length - 1) * rowUp) : 0;
       const bw = box ? (n ? Math.min(40, Math.max(30, w * 1.55)) : 50) : 0, gap = n && box ? -w * .08 : 0;
       const left = (100 - groupW - gap - (n ? bw : 0)) / 2, cy = (fitH + 4) / 2;
       const spots = [];
+      // One ground line: the front loaves, the lowest box and the minis/treats all rest on it
+      const G = n ? cy + groupH / 2 : 52;
       ROWS.forEach((count, r) => {
         const front = r === ROWS.length - 1 && ROWS.length > 1, back = ROWS.length > 1 && !front;
         const rowW = w * (1 + (count - 1) * dx), shift = back ? lean * w : 0;
@@ -701,15 +703,15 @@
       });
       // Packs: Grace's filled box drawings stacked on top of each other (up to 3 drawn)
       if (box) {
-        const k = Math.min(boxes.length, 3), bx = n ? left + groupW + gap + bw / 2 : 50, step = bw * .3, base = cy + (k - 1) * step / 2;
+        const k = Math.min(boxes.length, 3), bx = n ? left + groupW + gap + bw / 2 : smalls.length ? 66 : 50, step = bw * .3, base = G - bw * .34; // lowest box sits on the same surface as the front loaves
         boxes.slice(0, 3).forEach((sz, i) => out.push(`<img class="loose box" src="assets/pack-box${sz}.webp" alt="" style="left:${bx + (i % 2 ? 2 : -1)}%;` +
           `top:${((base - i * step) / H * 100).toFixed(2)}%;width:${bw}%;z-index:${4 + i};transform:translate(-50%,-50%) rotate(${[-3, 2, -1][i]}deg)" />`));
       }
-      const sw = n ? 15 : 24, sy = n ? 58 : 36;
-      const mid = box && n ? left + groupW / 2 : 50, half = box ? smalls.length * 6 : n ? smalls.length * 9 : smalls.length * 13;
+      const sw = n ? 15 : 22, sh = sw * .9;
+      const mid = n ? left + groupW / 2 : box ? 30 : 50, half = Math.min(n ? groupW / 2 : 26, (smalls.length - 1) * sw * .36 + sw / 2);
       spread(smalls.length, sw, mid - half, mid + half)
-        .forEach((x, i) => out.push(`<img class="loose" src="${smalls[i].src}" alt="" style="left:${x}%;top:${((sy + (i % 2) * 2) / H * 100).toFixed(2)}%;width:${sw}%;` +
-          `transform:translate(-50%,-50%) rotate(${Math.round(rnd(i, 5) * 30 - 15)}deg)${rnd(i, 6) < .5 ? " scaleX(-1)" : ""}" />`));
+        .forEach((x, i) => out.push(`<img class="loose" src="${smalls[i].src}" alt="" style="left:${x}%;top:${((G - sh / 2) / H * 100).toFixed(2)}%;width:${sw}%;z-index:${10 + (i % 2)};` +
+          `transform:translate(-50%,-50%) rotate(${Math.round(rnd(i, 5) * 10 - 5)}deg)${rnd(i, 6) < .5 ? " scaleX(-1)" : ""}" />`));
       return out.join("");
     }
 
