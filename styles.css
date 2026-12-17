@@ -977,3 +977,28 @@ body.nav-open { overflow: hidden; }
   .cart-panel .cart-checkout { display: block; text-align: center; }
   .cart-panel::before { background-image: url("assets/basket-top.webp"); background-size: auto 96%; background-position: center 50%; }
 }
+
+/* Mini loaves: one card per flavor, with smaller bread than the 500g loaves */
+.product-grid[data-group="mini"] .product-photo img { width: 62%; margin-inline: auto; }
+
+/* Pack options: what's in each box, and room for more than one pack */
+.box-size-desc { display: block; max-width: 22ch; margin: .2rem auto .35rem; font-size: .85rem; line-height: 1.35; color: var(--muted); }
+.box-more { margin-top: 1.2rem; text-align: center; }
+.box-more p { margin: 0 0 .5rem; color: var(--muted); }
+.box-more[hidden] { display: none; }
+.cart-list .cart-note { display: block; font-size: .8rem; line-height: 1.3; color: var(--muted); margin-top: .1rem; }
+/* Open cart level with the Cart tab: one smooth bottom edge */
+.menu-board .menu-panel.cart-panel.flush { border-bottom-left-radius: 0; box-sizing: border-box; }
+@media (max-width: 640px) {
+  .size-options .basket[aria-expanded="true"] { border-bottom-right-radius: 0; }
+}
+/* Phones: keep the cart text inside the basket drawing, away from the panel edge */
+@media (max-width: 640px) {
+  .menu-board .menu-panel.cart-panel { padding: 2rem 10% 1.6rem; }
+  .cart-panel .cart-list li { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .cart-panel .cart-list .cart-thumb { width: 46px; height: 46px; }
+  .cart-panel .cart-list .cart-thumb.small { width: 34px; height: 34px; }
+}
+/* Total and Checkout sit at the bottom of the cart */
+.menu-board .menu-panel.cart-panel:not([hidden]) { display: flex; flex-direction: column; }
+.cart-panel .cart-total { margin-top: auto; padding-top: .8rem; }
