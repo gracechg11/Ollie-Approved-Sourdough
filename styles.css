@@ -959,3 +959,8 @@ body.nav-open { overflow: hidden; }
 @media (max-width: 640px) {
   .menu-board .size-art .pack-pic { width: 58px; }
 }
+
+/* Phone cart: a small photo of each bread beside its line, no big picture */
+.cart-list li { grid-template-columns: 64px 1fr auto; grid-template-areas: "pic name price" "pic step price"; }
+.cart-list .cart-thumb { grid-area: pic; width: 60px; height: 60px; object-fit: contain; }
+.cart-list .cart-thumb.small { width: 44px; height: 44px; justify-self: center; }
