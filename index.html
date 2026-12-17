@@ -698,7 +698,7 @@
         if (bags) {
           // Grace: with bags the loaves stand either side of the box stack
           spots = [[-sp * BOX, 0], [sp * BOX, .02], [0, .14]];
-          miniSpots = ms === 1 ? [[.04, .16]] : ms === 2 ? [[-1.6, .1], [1.35, .12]] : [[-1.6, .1], [0, .14], [.55, .18]];
+          miniSpots = ms === 1 ? [[-1.45, .06]] : ms === 2 ? [[-1.6, .1], [1.35, .12]] : [[-1.6, .1], [0, .14], [.55, .18]];
         } else if (n === 3 && ms) {
           // Grace: two loaves on the left (one raised behind), one on the right, minis tucked in front
           spots = [[-.9, -.5], [-1.4, 0], [.65, .02]];
@@ -709,7 +709,7 @@
           miniSpots = n ? [[-.3, .15], [.2, .17], [-.75, .17]] : [[.1, .16], [.6, .18], [-.4, .18]];
         }
         if (bags === 1) put("bag", -.9 * BOX, -.15, BAG, 0, { rot: -3, flip: true });
-        if (bags === 2) { put("bag", -1.4 * BOX, -.3, BAG, 0, { rot: -3, flip: true }); put("bag", 1.3 * BOX, -.34, BAG, 0, { rot: 3 }); }
+        if (bags === 2) { put("bag", -1.45 * BOX, -.3, BAG, 0, { rot: -3, flip: true }); put("bag", 1.17 * BOX, -.32, BAG, 0, { rot: 3 }); }
       } else {
         // 1 loaf, a pair, or a triangle with the back loaf raised; with bags the loaves sit in front, right of the bags
         spots = n === 1 ? [[0, 0]] : n === 2 ? [[-.3, 0], [.3, .02]] : [[0, -.62], [-.44, 0], [.44, .02]];
