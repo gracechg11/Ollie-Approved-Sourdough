@@ -624,7 +624,7 @@
       // up to 3 minis and the sweet treat sit unwrapped in front. The list has the full count.
       const pileHtml = arrangeOrder(pics.filter(p => p.big).slice(0, 6), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)], allPacks().map(p => p.size));
       document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);
-      document.getElementById("cart-empty").hidden = pics.length + minis.length + boxCount() > 0;
+      document.getElementById("cart-empty").hidden = pics.length + minis.length + allPacks().length > 0;
 
       // Cart panel list: each line with − / + (a box can only be removed whole)
       const rows = [];
@@ -685,6 +685,8 @@
         spread(back, w, 4, 96).forEach(x => spots.push({ x, y: 25, w, z: 1 }));
         (front === 2 ? [34, 66] : [22, 50, 78]).forEach(x => spots.push({ x, y: 47, w, z: 2 }));
       }
+      // With packs in the order, the loaves stay together on the left and the boxes stack on the right
+      if (box && n) spots = spots.map(s => ({ ...s, x: 2 + s.x * .56, w: s.w * .62, y: s.y + 6 }));
       loaves.forEach((b, i) => {
         const s = spots[i], flipBag = rnd(i, 1) < .5, flipBread = rnd(i, 2) < .5, rot = Math.round(rnd(i, 3) * 16 - 8);
         out.push(`<span class="wrapped" style="left:${s.x}%;top:${(s.y / H * 100).toFixed(2)}%;width:${s.w}%;z-index:${s.z};transform:translate(-50%,-50%) rotate(${rot}deg)">` +
@@ -692,15 +694,14 @@
           `<img class="w-bread${b.src.includes("pretzel") ? " pretzel" : ""}${flipBread ? " flipped" : ""}" src="${b.src}" alt="" />` +
           `<img class="w-wrap" src="assets/bread-wrap${flipBag ? "-flipped" : ""}.webp" alt="" /></span></span>`);
       });
-      // A pack shows Grace's filled box drawing, in front of any loaves
+      // Packs: Grace's filled box drawings stacked on top of each other (up to 3 drawn)
       if (box) {
-        const bw = n === 1 ? 40 : n ? 46 : 62, bx = n === 1 ? 70 : smalls.length ? (n ? 36 : 40) : 50, by = n === 1 ? 56 : n ? 52 : 36;
-        // A second pack peeks out behind the first; more than two still show as two
-        if (boxes[1]) out.push(`<img class="loose box" src="assets/pack-box${boxes[1]}.webp" alt="" style="left:${bx + 12}%;top:${((by - 9) / H * 100).toFixed(2)}%;width:${bw * .92}%;z-index:3;transform:translate(-50%,-50%) rotate(4deg)" />`);
-        out.push(`<img class="loose box" src="assets/pack-box${box}.webp" alt="" style="left:${bx}%;top:${(by / H * 100).toFixed(2)}%;width:${bw}%;z-index:4;transform:translate(-50%,-50%) rotate(-3deg)" />`);
+        const k = Math.min(boxes.length, 3), bw = n ? 38 : 50, bx = n ? 76 : 50, step = bw * .3, base = 36 + (k - 1) * step / 2;
+        boxes.slice(0, 3).forEach((sz, i) => out.push(`<img class="loose box" src="assets/pack-box${sz}.webp" alt="" style="left:${bx + (i % 2 ? 2 : -1)}%;` +
+          `top:${((base - i * step) / H * 100).toFixed(2)}%;width:${bw}%;z-index:${4 + i};transform:translate(-50%,-50%) rotate(${[-3, 2, -1][i]}deg)" />`));
       }
       const sw = n ? 15 : 24, sy = n ? 58 : 36;
-      const mid = box ? 78 : 50, half = box ? smalls.length * 6 : n ? smalls.length * 9 : smalls.length * 13;
+      const mid = box ? (n ? 34 : 50) : 50, half = box ? smalls.length * 6 : n ? smalls.length * 9 : smalls.length * 13;
       spread(smalls.length, sw, mid - half, mid + half)
         .forEach((x, i) => out.push(`<img class="loose" src="${smalls[i].src}" alt="" style="left:${x}%;top:${((sy + (i % 2) * 2) / H * 100).toFixed(2)}%;width:${sw}%;` +
           `transform:translate(-50%,-50%) rotate(${Math.round(rnd(i, 5) * 30 - 15)}deg)${rnd(i, 6) < .5 ? " scaleX(-1)" : ""}" />`));
