@@ -1065,3 +1065,15 @@ body.nav-open { overflow: hidden; }
   .menu-board .product-photo { position: relative; }
   .menu-board .qty-badge { top: .1rem; right: .2rem; left: auto; z-index: 3; width: auto; min-width: 1.9rem; height: 1.7rem; padding: 0 .45rem; font-size: .8rem; }
 }
+/* Big orders: Grace's shopping bags behind, the rest of the picture scaled to make room */
+.cart-pile .pile-shift { position: absolute; inset: 0; z-index: 5; display: block; }
+
+/* Banner: logo 10% smaller; menu button 10% smaller, slimmer lines, set further in from the edge */
+.hero-logo { width: 200px; }
+.menu-toggle { width: 47px; height: 47px; padding: 11px 9px; gap: 6px; margin: 0 8px 0 0; }
+.menu-toggle span { height: 2.2px; }
+@media (max-width: 640px) {
+  .hero-logo { width: 130px; }
+  .menu-toggle { width: 40px; height: 40px; padding: 10px 9px; gap: 5px; margin: 0 6px 0 0; }
+  .menu-toggle span { height: 1.8px; }
+}
