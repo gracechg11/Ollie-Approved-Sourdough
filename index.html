@@ -42,6 +42,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Questrial&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://js.stripe.com/v3/" defer></script>
+  <script src="assets/scene.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -622,7 +623,7 @@
       for (let i = 0; i < state.treat.qty; i++) pics.push({ src: "assets/bread-pretzel-bun.webp", treat: true });
       // Loaves come wrapped in Grace's tied bag and stand in a row (two staggered rows past 3);
       // up to 3 minis and the sweet treat sit unwrapped in front. The list has the full count.
-      const pileHtml = arrangeOrder(pics.filter(p => p.big), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)], allPacks().map(p => p.size));
+      const pileHtml = OASScene.scene({ loaves: pics.filter(p => p.big), smalls: [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)], packs: allPacks().map(p => p.size) });
       document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);
       document.getElementById("cart-empty").hidden = pics.length + minis.length + allPacks().length > 0;
 
@@ -674,88 +675,7 @@
       render();
     });
 
-    // ---- Order picture: wrapped loaves in a row, minis in front -----------------------
-    // Positions are % of a 1.45:1 scene (100 wide, 69 tall). Turns and flips come from a
-    // fixed seed, so the same order always looks the same but each loaf sits a little differently.
-    // Grace's mini bag: "under" = white layer beneath the bread (as drawn), "over" = white layer on top, "none" = no white layer
-    const MINI_BAG = new URLSearchParams(location.search).get("minibag") || "under";
-    // Checkout picture, following Grace's Canva layouts. Everything is placed in loaf-width units
-    // (bottoms on a ground line at 0, negative is higher), then scaled to fit the frame.
-    function arrangeOrder(allLoaves, smalls, boxes = []) {
-      const H = 100 / 1.45, items = [];
-      const rnd = (i, k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233 + allLoaves.length * 3.7) * 43758.5453; return x - Math.floor(x); };
-      const nBox = Math.min(boxes.length, 3), hasBox = nBox > 0;
-      // Up to 3 loaves stand out front (2 beside a box stack, a 3rd in front); more than 3 loaves, or more than 3 packs, brings out a bag
-      const bags = Math.min(2, (allLoaves.length > 3 ? Math.ceil((allLoaves.length - 3) / 4) : 0) + (boxes.length > 3 ? 1 : 0));
-      const loaves = allLoaves.slice(0, hasBox && bags ? 2 : 3), n = loaves.length; // with boxes and bags only 2 loaves stand out
-      const L = 1, BAG = 1.48, BOX = bags && allLoaves.length ? 1.25 : 1.6, MINI = .6;
-      const put = (kind, x, b, w, z, extra = {}) => items.push({ kind, x, b, w, z, ...extra });
-      let spots = [], miniSpots = [];
-      if (hasBox) {
-        // Box stack in the middle, loaves either side in front of it, a 3rd loaf front and centre
-        for (let i = 0; i < nBox; i++) put("box", (i % 2 ? .04 : -.03), -.22 - i * BOX * .3, BOX, 4 + i, { size: boxes[i], rot: [-3, 2, -1][i] });
-        const sp = nBox === 1 ? .6 : .72, ms = smalls.length;
-        if (bags) {
-          // Grace: with bags the loaves stand either side of the box stack
-          spots = [[-sp * BOX, 0], [sp * BOX, .02], [0, .14]];
-          miniSpots = !n ? (ms === 1 ? [[.85, 0]] : ms === 2 ? [[.8, -.05], [.32, .2]] : [[.85, -.3], [.43, 0], [1.3, 0]]) : ms === 1 ? [[-1.45, .06]] : ms === 2 ? [[-1.6, .1], [1.35, .12]] : [[-1.6, .1], [0, .14], [.55, .18]];
-        } else if (n === 3 && ms) {
-          // Grace: two loaves on the left (one raised behind), one on the right, minis tucked in front
-          spots = [[-1.2, -.5], [-1.85, 0], [.87, .02]];
-          miniSpots = [[-.87, .06], [1.35, .08], [1.92, .06]];
-        } else {
-          // Grace: boxes on the left, loaves tucked in on the right (1, a pair, a diagonal pair or a triangle)
-          spots = n === 1 ? [[1.0, -.2]] : n === 2 ? [[1.28, -.5], [.72, .1]] : [[1.12, -.63], [.9, 0], [1.95, 0]];
-          // minis on their own take the loaves' spots, just smaller
-          miniSpots = n ? [[-.3, .15], [.2, .17], [-.75, .17]] : ms === 1 ? [[.85, 0]] : ms === 2 ? [[.8, -.05], [.32, .2]] : [[.85, -.3], [.43, 0], [1.3, 0]];
-        }
-        if (bags === 1) put("bag", n ? -.9 * BOX : -1.5, n ? -.15 : -.05, n ? BAG : 1.3, 0, { rot: -3, flip: true });
-        if (bags === 2) { put("bag", -1.45 * BOX, -.3, BAG, 0, { rot: -3, flip: true }); put("bag", 1.17 * BOX, -.32, BAG, 0, { rot: 3 }); }
-      } else {
-        // 1 loaf, a pair, or a triangle with the back loaf raised; with bags the loaves sit in front, right of the bags
-        spots = n === 1 ? [[0, 0]] : n === 2 ? [[-.3, 0], [.3, .02]] : [[0, -.62], [-.44, 0], [.44, .02]];
-        // Grace: 3 loaves with minis spread wide, the minis in a little row between them (middle one raised)
-        if (n === 3 && smalls.length) spots = [[-.67, -.7], [-1.19, 0], [1.18, -.08]];
-        if (bags) {
-          const bx = -.62;
-          put("bag", bx, -.25, BAG, 0, { rot: -3 });
-          if (bags === 2) put("bag", bx + .62, -.55, BAG, -1, { rot: 4, flip: true });
-          spots = spots.map(([x, y]) => [x + .15, y]);
-        }
-        miniSpots = n === 3 ? [[-.38, -.08], [-.02, -.33], [.44, -.06]].map(([x, y]) => [x + (bags ? .15 : 0), y]) : n ? [[.02, .2], [-.8, .2], [.82, .2]] : [[0, 0], [-.4, .02], [.4, .03]];
-        if (!n && miniSpots.length) miniSpots = smalls.length === 2 ? [[-.27, 0], [.27, .02]] : smalls.length === 3 ? [[0, -.34], [-.34, 0], [.34, .02]] : [[0, 0]];
-      }
-      loaves.forEach((b, i) => {
-        const [x, y] = spots[i] || [0, 0];
-        put("loaf", x, y, L, 10 + (y > 0 ? 2 : 0) + i, { src: b.src, flip: i % 2 === 1, rot: Math.round(rnd(i, 3) * 12 - 6) });
-      });
-      smalls.forEach((it, i) => {
-        const [x, y] = miniSpots[i] || [0, 0];
-        put(it.treat ? "treat" : "mini", x, y, MINI * (n || hasBox ? 1 : 1.25), 20 + (y >= 0 ? 4 : 0) + i, { src: it.src, flip: i % 2 === 1, rot: Math.round(rnd(i, 5) * 10 - 5) });
-      });
-      if (!items.length) return "";
-      // Fit: scale so the whole scene fits the frame, never letting one loaf get bigger than 38% of the width
-      const hOf = it => it.w * ({ loaf: 571 / 480, mini: 527 / 445, treat: .9, box: 445 / 640, bag: 473 / 360 })[it.kind];
-      const x0 = Math.min(...items.map(i => i.x - i.w / 2)), x1 = Math.max(...items.map(i => i.x + i.w / 2));
-      const y0 = Math.min(...items.map(i => i.b - hOf(i))), y1 = Math.max(...items.map(i => i.b));
-      const k = Math.min(94 / (x1 - x0), (H - 8) / (y1 - y0), 38), cx = (x0 + x1) / 2, ground = H - 4;
-      return items.sort((a, b) => a.z - b.z).map(it => {
-        const w = it.w * k, h = hOf(it) * k, left = 50 + (it.x - cx) * k, top = ground - (y1 - it.b) * k - h / 2;
-        const pos = `left:${left.toFixed(2)}%;top:${(top / H * 100).toFixed(2)}%;width:${w.toFixed(2)}%;z-index:${it.z + 2}`;
-        const tf = `translate(-50%,-50%) rotate(${it.rot || 0}deg)`;
-        if (it.kind === "bag") return `<img class="loose shop-bag" src="assets/shop-bag${it.flip ? "-flip" : ""}.webp" alt="" style="${pos};transform:${tf}" />`;
-        if (it.kind === "box") return `<img class="loose box" src="assets/pack-box${it.size}.webp" alt="" style="${pos};transform:${tf}" />`;
-        if (it.kind === "treat") return `<img class="loose" src="${it.src}" alt="" style="${pos};transform:${tf}${it.flip ? " scaleX(-1)" : ""}" />`;
-        if (it.kind === "mini") return `<span class="wrapped mini-bag" style="${pos};transform:${tf}${it.flip ? " scaleX(-1)" : ""}">` +
-          `<span class="w-flip"><img class="w-white" src="assets/mini-bag-fill.webp" alt="" />${MINI_BAG === "under" ? `<img class="w-white" src="assets/mini-bag-white.webp" alt="" />` : ""}` +
-          `<img class="w-bread mini" src="${it.src}" alt="" />` +
-          `<img class="w-wrap" src="assets/${MINI_BAG === "over" ? "mini-bag-white-on-top" : "mini-bag"}.webp" alt="" /></span></span>`;
-        return `<span class="wrapped" style="${pos};transform:${tf}">` +
-          `<span class="w-flip${it.flip ? " flipped" : ""}"><img class="w-fill" src="assets/bread-wrap-fill.webp" alt="" />` +
-          `<img class="w-bread${it.src.includes("pretzel") ? " pretzel" : ""}${it.flip ? " flipped" : ""}" src="${it.src}" alt="" />` +
-          `<img class="w-wrap" src="assets/bread-wrap${it.flip ? "-flipped" : ""}.webp" alt="" /></span></span>`;
-      }).join("");
-    }
+    // ---- Order picture: see assets/scene.js (layouts are edited in arrange.html) ----
 
     // ---- Basket packing ----------------------------------------------------------
     // Seen from above. Heavy loaves go in first and spread evenly over the basket
@@ -920,6 +840,7 @@
       if (payment) resetPayment("Your order changed. Tap Continue to payment to see the new total.");
     }
     render();
+    OASScene.ready.then(() => renderCart()); // saved layouts load after first paint
 
     // ---- Inquiry form --------------------------------------------------------
     const form = document.getElementById("inquiry");
