@@ -728,7 +728,7 @@
           return;
         }
         const bwm = sw * 1.05, bh = bwm * 527 / 445;
-        out.push(`<span class="wrapped mini-bag" style="left:${x}%;top:${((G - bh / 2) / H * 100).toFixed(2)}%;width:${bwm}%;z-index:${10 + (i % 2)};transform:translate(-50%,-50%) rotate(${rot}deg)${flip ? " scaleX(-1)" : ""}">` +
+        out.push(`<span class="wrapped mini-bag" style="left:${x}%;top:${((G + (n ? 3 : 0) - bh / 2) / H * 100).toFixed(2)}%;width:${bwm}%;z-index:${10 + (i % 2)};transform:translate(-50%,-50%) rotate(${rot}deg)${flip ? " scaleX(-1)" : ""}">` +
           `<span class="w-flip"><img class="w-white" src="assets/mini-bag-fill.webp" alt="" />${MINI_BAG === "under" ? `<img class="w-white" src="assets/mini-bag-white.webp" alt="" />` : ""}` +
           `<img class="w-bread mini" src="${it.src}" alt="" />` +
           `<img class="w-wrap" src="assets/${MINI_BAG === "over" ? "mini-bag-white-on-top" : "mini-bag"}.webp" alt="" /></span></span>`);
