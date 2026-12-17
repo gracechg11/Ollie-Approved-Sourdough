@@ -552,7 +552,7 @@
       sizeBtns.forEach(b => { b.setAttribute("aria-expanded", "false"); document.getElementById(b.getAttribute("aria-controls")).hidden = true; });
       document.getElementById("panel-cart").hidden = false;
       basket.setAttribute("aria-expanded", "true");
-      fitCartPanel();
+      fitCartPanel(); setTimeout(fitCartPanel, 400); // again once the tab has finished growing
       const board = document.querySelector(".menu-board");
       if (board.getBoundingClientRect().top < 0) board.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -560,9 +560,13 @@
     function fitCartPanel() {
       const panel = document.getElementById("panel-cart");
       if (panel.hidden) return;
-      panel.style.minHeight = "";
+      panel.style.minHeight = panel.style.height = ""; panel.classList.remove("flush");
+      if (basket.closest(".menu-panels")) return; // computers: the basket isn't a tab
+      panel.style.minHeight = "0"; panel.style.height = "auto";
       const reach = basket.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
-      if (reach > panel.offsetHeight) panel.style.minHeight = Math.ceil(reach) + "px";
+      // Ends level with the tab, square corner there, so their bottom edges run as one line
+      if (reach >= panel.offsetHeight - 1) { panel.classList.add("flush"); panel.style.height = reach + "px"; }
+      else { panel.style.minHeight = panel.style.height = ""; }
     }
     addEventListener("resize", fitCartPanel);
     // Phones: the basket sits under the tabs. Computers: it peeks up from the bottom of the menu.
@@ -638,6 +642,7 @@
             : `<button type="button" data-cart="${r.key}" data-d="-1" aria-label="Remove one ${esc(r.name)}">&minus;</button><output>${r.n}</output><button type="button" data-cart="${r.key}" data-d="1" aria-label="Add one ${esc(r.name)}">+</button>`}</span>
           <span class="cart-price">${money(r.n * r.each)}</span></li>`).join("")
         : `<li class="empty">Nothing yet. Tap a bread to add it.</li>`;
+      fitCartPanel();
       document.getElementById("cart-total").textContent = rows.length ? `Total: ${money(orderTotal())}` : "";
       document.querySelector(".cart-checkout").hidden = !rows.length;
     }

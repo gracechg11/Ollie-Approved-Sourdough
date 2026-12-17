@@ -987,3 +987,8 @@ body.nav-open { overflow: hidden; }
 .box-more p { margin: 0 0 .5rem; color: var(--muted); }
 .box-more[hidden] { display: none; }
 .cart-list .cart-note { display: block; font-size: .8rem; line-height: 1.3; color: var(--muted); margin-top: .1rem; }
+/* Open cart level with the Cart tab: one smooth bottom edge */
+.menu-board .menu-panel.cart-panel.flush { border-bottom-left-radius: 0; box-sizing: border-box; }
+@media (max-width: 640px) {
+  .size-options .basket[aria-expanded="true"] { border-bottom-right-radius: 0; }
+}
