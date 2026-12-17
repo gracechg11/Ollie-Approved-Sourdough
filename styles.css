@@ -1034,3 +1034,28 @@ body.nav-open { overflow: hidden; }
 .cart-pile .wrapped.mini-bag { aspect-ratio: 445 / 527; }
 .cart-pile .wrapped .w-white { left: 0; top: 0; width: 100%; height: 100%; }
 .cart-pile .wrapped .w-bread.mini { left: 9.1%; top: 29.6%; width: 80.75%; } /* 5% smaller, same centre */
+
+/* Phones: slimmer tab column so two flavors fit side by side in each row */
+@media (max-width: 640px) {
+  .menu-board { grid-template-columns: 90px minmax(0, 1fr); }
+  .menu-board .size-btn, .menu-board .size-btn[aria-expanded="true"] { min-height: 96px; padding: .6rem .2rem; }
+  .menu-board .size-art { height: 54px; }
+  .menu-board .size-art .s { width: 42px; }
+  .menu-board .size-art .m { width: 60px; }
+  .menu-board .size-art .t { width: 50px; }
+  .menu-board .size-art .cluster { grid-template-columns: repeat(3, 19px); }
+  .menu-board .size-art .cluster img { width: 19px; }
+  .menu-board .size-title { font-size: .82rem; }
+  .menu-board .size-btn[aria-expanded="true"] .size-title { font-size: .95rem; }
+  .menu-board .size-btn[aria-expanded="true"] .size-sub { font-size: .64rem; }
+  .menu-board .menu-panel { padding: .85rem .45rem; }
+  .menu-board .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem .35rem; }
+  .menu-board .product { padding: 0; }
+  .menu-board .product-photo { width: min(100%, 104px); }
+  .menu-board .product-name { font-size: .92rem; line-height: 1.15; }
+  .menu-board .product-desc { font-size: .7rem; line-height: 1.3; }
+  .menu-board .product .stepper { gap: .25rem; padding: 0 0 .3rem; }
+  .menu-board .product .stepper button { width: 1.85rem; height: 1.85rem; font-size: .95rem; }
+  .menu-board .product .stepper output { min-width: 1.4rem; }
+  .menu-board .qty-badge { width: 1.7rem; height: 1.7rem; font-size: .75rem; }
+}
