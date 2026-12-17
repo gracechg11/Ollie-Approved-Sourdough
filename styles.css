@@ -971,3 +971,9 @@ body.nav-open { overflow: hidden; }
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: url("assets/basket-top-tall.webp") center 55% / auto 94% no-repeat; opacity: .15;
 }
+/* Computers: the cart panel sits in the menu area; keep the list a comfortable width */
+@media (min-width: 641px) {
+  .cart-panel .cart-list, .cart-panel .cart-total, .cart-panel .cart-checkout { max-width: 560px; margin-inline: auto; }
+  .cart-panel .cart-checkout { display: block; text-align: center; }
+  .cart-panel::before { background-size: auto 94%; }
+}
