@@ -614,11 +614,11 @@
       PRODUCTS.forEach(p => { if (state.minis[p.id]) rows.push({ key: "mini:" + p.id, pic: p.photo, small: true, name: `${p.name} mini`, n: state.minis[p.id], each: miniPrice(p.id) }); });
       const packNote = items => PRODUCTS.filter(p => items[p.id]).map(p => `${items[p.id]} ${p.name}`).join(", ");
       state.packs.forEach((p, i) => rows.push({ key: "pack:" + i, pic: `assets/pack-box${p.size}.webp`, name: `Box of ${p.size} minis`, note: packNote(p.items), n: 1, each: boxPrice(p.size), whole: true }));
-      if (boxCount()) rows.push({ key: "box", pic: `assets/pack-box${state.box.size}.webp`, name: `Box of ${state.box.size} minis`, note: packNote(state.box.items) + (boxCount() < state.box.size ? ` (${state.box.size - boxCount()} more to pick)` : ""), n: 1, each: boxPrice(state.box.size), whole: true });
+      if (boxCount()) rows.push({ key: "box", pic: `assets/pack-box${state.box.size}.webp`, name: `Box of ${state.box.size} minis`, note: packNote(state.box.items) + (boxCount() < state.box.size ? `, ${state.box.size - boxCount()} more to pick` : ""), n: 1, each: boxPrice(state.box.size), whole: true });
       if (state.treat.qty) rows.push({ key: "treat", pic: "assets/bread-pretzel-bun.webp", small: true, name: TREAT.name, n: state.treat.qty, each: PRICES.treat });
       const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
       document.getElementById("cart-list").innerHTML = rows.length ? rows.map(r => `
-        <li><img class="cart-thumb${r.small ? " small" : ""}" src="${r.pic}" alt="" /><span class="cart-name">${esc(r.name)}${r.note ? `<small class="cart-note">${esc(r.note)}</small>` : ""}</span>
+        <li><img class="cart-thumb${r.small ? " small" : ""}" src="${r.pic}" alt="" /><span class="cart-name">${esc(r.name)}${r.note ? `<small class="cart-note">${r.note.split(", ").map(esc).join("<br>")}</small>` : ""}</span>
           <span class="stepper qty">${r.whole
             ? `<button type="button" data-cart="${r.key}" data-d="-1" aria-label="Remove ${esc(r.name)}">&times;</button>`
             : `<button type="button" data-cart="${r.key}" data-d="-1" aria-label="Remove one ${esc(r.name)}">&minus;</button><output>${r.n}</output><button type="button" data-cart="${r.key}" data-d="1" aria-label="Add one ${esc(r.name)}">+</button>`}</span>
