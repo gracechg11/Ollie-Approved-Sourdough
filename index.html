@@ -182,11 +182,13 @@
                 <button type="button" class="box-size-opt" role="radio" aria-checked="false" data-size="4">
                   <span class="box-art pic"><img src="assets/pack-box4.webp" alt="" /></span>
                   <span class="box-size-name">Box of 4</span>
+                  <span class="box-size-desc">Pick any 4 minis and mix the flavors however you like. Packed in our bakery box.</span>
                   <span class="box-size-price" data-price="4">$10</span>
                 </button>
                 <button type="button" class="box-size-opt" role="radio" aria-checked="false" data-size="6">
                   <span class="box-art pic"><img src="assets/pack-box6.webp" alt="" /></span>
                   <span class="box-size-name">Box of 6</span>
+                  <span class="box-size-desc">Pick any 6 minis, mixed however you like. Good for sharing or a week of breakfasts.</span>
                   <span class="box-size-price" data-price="6">$14</span>
                 </button>
               </div>
@@ -201,6 +203,10 @@
               </div>
             </div>
             <div class="product-grid" data-group="box"></div>
+            <div class="box-more" id="box-more" hidden>
+              <p>This box is in your cart.</p>
+              <button type="button" class="btn" id="box-another">+ Start another pack</button>
+            </div>
             </div>
           </div>
           </div>
@@ -402,12 +408,15 @@
       minis: Object.fromEntries(PRODUCTS.map(p => [p.id, 0])),
       treat: { qty: 0 },
       loaf: Object.fromEntries(PRODUCTS.map(p => [p.id, 0])),
-      box:  { size: 4, items: Object.fromEntries(PRODUCTS.map(p => [p.id, 0])) }
+      box:  { size: 4, items: Object.fromEntries(PRODUCTS.map(p => [p.id, 0])) },
+      packs: []   // packs already filled; state.box is the one being filled now
     };
     const miniCount = () => Object.values(state.minis).reduce((a, b) => a + b, 0);
     // Older payment servers only read { qty, pref }: send that too, so minis are never free
     const legacyMini = () => { const ids = PRODUCTS.filter(p => state.minis[p.id]).map(p => p.id); return { qty: miniCount(), pref: ids.length === 1 ? ids[0] : "any" }; };
     const boxCount = () => Object.values(state.box.items).reduce((a, b) => a + b, 0);
+    // Every pack in the order: the finished ones plus the one being filled (if it has any minis)
+    const allPacks = () => [...state.packs, ...(boxCount() ? [{ size: state.box.size, items: { ...state.box.items } }] : [])];
     const nameOf = id => PRODUCTS.find(p => p.id === id).name;
 
     // ---- Week label & year ---------------------------------------------------
@@ -507,7 +516,7 @@
     }, document.querySelector("#panel-treat .product-photo img"))));
 
     // ---- Basket: each added bread flies into it -----------------------------------
-    const itemCount = () => miniCount() + state.treat.qty + boxCount() +
+    const itemCount = () => miniCount() + state.treat.qty + boxCount() + state.packs.reduce((a, p) => a + p.size, 0) +
       Object.values(state.loaf).reduce((a, b) => a + b, 0);
     const basket = document.getElementById("basket");
     function addAndFly(add, img) {
@@ -570,6 +579,13 @@
     }));
 
     // Back to step 1 to change the box size (flavors already picked are kept)
+    document.getElementById("box-another").addEventListener("click", () => {
+      if (boxCount() < state.box.size) return;
+      state.packs.push({ size: state.box.size, items: { ...state.box.items } });
+      Object.keys(state.box.items).forEach(k => state.box.items[k] = 0);
+      document.getElementById("box-back").click();
+      render();
+    });
     document.getElementById("box-back").addEventListener("click", () => {
       document.getElementById("box-flavors").hidden = true;
       document.getElementById("box-sizes-step").hidden = false;
@@ -588,7 +604,7 @@
       for (let i = 0; i < state.treat.qty; i++) pics.push({ src: "assets/bread-pretzel-bun.webp", treat: true });
       // Loaves come wrapped in Grace's tied bag and stand in a row (two staggered rows past 3);
       // up to 3 minis and the sweet treat sit unwrapped in front. The list has the full count.
-      const pileHtml = arrangeOrder(pics.filter(p => p.big).slice(0, 6), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)], boxCount() ? state.box.size : 0);
+      const pileHtml = arrangeOrder(pics.filter(p => p.big).slice(0, 6), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)], allPacks().map(p => p.size));
       document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);
       document.getElementById("cart-empty").hidden = pics.length + minis.length + boxCount() > 0;
 
@@ -596,6 +612,7 @@
       const rows = [];
       PRODUCTS.forEach(p => { if (state.loaf[p.id]) rows.push({ key: "loaf:" + p.id, pic: p.photo, name: /loaf/i.test(p.name) ? p.name : `${p.name} loaf`, n: state.loaf[p.id], each: loafPrice(p.id) }); });
       PRODUCTS.forEach(p => { if (state.minis[p.id]) rows.push({ key: "mini:" + p.id, pic: p.photo, small: true, name: `${p.name} mini`, n: state.minis[p.id], each: miniPrice(p.id) }); });
+      state.packs.forEach((p, i) => rows.push({ key: "pack:" + i, pic: `assets/pack-box${p.size}.webp`, name: `Box of ${p.size} minis`, n: 1, each: boxPrice(p.size), whole: true }));
       if (boxCount()) rows.push({ key: "box", pic: `assets/pack-box${state.box.size}.webp`, name: `Box of ${state.box.size} minis`, n: 1, each: boxPrice(state.box.size), whole: true });
       if (state.treat.qty) rows.push({ key: "treat", pic: "assets/bread-pretzel-bun.webp", small: true, name: TREAT.name, n: state.treat.qty, each: PRICES.treat });
       const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -616,13 +633,15 @@
       if (kind === "mini") state.minis[id] = Math.min(LOAF_MAX, Math.max(0, state.minis[id] + d));
       if (kind === "treat") state.treat.qty = Math.min(TREAT.max, Math.max(0, state.treat.qty + d));
       if (kind === "box") Object.keys(state.box.items).forEach(k => state.box.items[k] = 0);
+      if (kind === "pack") state.packs.splice(+id, 1);
       render();
     });
 
     // ---- Order picture: wrapped loaves in a row, minis in front -----------------------
     // Positions are % of a 1.45:1 scene (100 wide, 69 tall). Turns and flips come from a
     // fixed seed, so the same order always looks the same but each loaf sits a little differently.
-    function arrangeOrder(loaves, smalls, box = 0) {
+    function arrangeOrder(loaves, smalls, boxes = []) {
+      const box = boxes[0] || 0;
       const H = 100 / 1.45, out = [];
       const rnd = (i, k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233 + loaves.length * 3.7) * 43758.5453; return x - Math.floor(x); };
       const spread = (n, w, lo = 2, hi = 98) => n === 1 ? [50] : Array.from({ length: n }, (_, i) => lo + w / 2 + (hi - lo - w) * i / (n - 1));
@@ -646,6 +665,8 @@
       // A pack shows Grace's filled box drawing, in front of any loaves
       if (box) {
         const bw = n === 1 ? 40 : n ? 46 : 62, bx = n === 1 ? 70 : smalls.length ? (n ? 36 : 40) : 50, by = n === 1 ? 56 : n ? 52 : 36;
+        // A second pack peeks out behind the first; more than two still show as two
+        if (boxes[1]) out.push(`<img class="loose box" src="assets/pack-box${boxes[1]}.webp" alt="" style="left:${bx + 12}%;top:${((by - 9) / H * 100).toFixed(2)}%;width:${bw * .92}%;z-index:3;transform:translate(-50%,-50%) rotate(4deg)" />`);
         out.push(`<img class="loose box" src="assets/pack-box${box}.webp" alt="" style="left:${bx}%;top:${(by / H * 100).toFixed(2)}%;width:${bw}%;z-index:4;transform:translate(-50%,-50%) rotate(-3deg)" />`);
       }
       const sw = n ? 15 : 24, sy = n ? 58 : 36;
@@ -737,6 +758,10 @@
         const q = state.loaf[p.id];
         if (q) items.push({ text: `${q} x ${p.name} loaf (500g)`, cost: q * loafPrice(p.id) });
       });
+      state.packs.forEach(pk => {
+        const picks = PRODUCTS.filter(p => pk.items[p.id]).map(p => `${pk.items[p.id]} ${p.name}`).join(", ");
+        items.push({ text: `1 x Box of ${pk.size} mini loaves: ${picks}`, cost: boxPrice(pk.size) });
+      });
       const n = boxCount();
       if (n) {
         const picks = PRODUCTS.filter(p => state.box.items[p.id]).map(p => `${state.box.items[p.id]} ${p.name}`).join(", ");
@@ -785,6 +810,7 @@
       totalEl.textContent = `Estimated total: ${money(total)}`;
 
       const n = boxCount();
+      document.getElementById("box-more").hidden = n < state.box.size;
       document.getElementById("box-progress").textContent =
         n >= state.box.size ? `Box full: ${n} of ${state.box.size}` : `${n} of ${state.box.size} chosen`;
       document.getElementById("box-bar").style.width = (n / state.box.size * 100) + "%";
@@ -887,12 +913,15 @@
         const res = await fetch(PAYMENTS_URL, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            recipe: state.recipe, minis: state.minis, mini: legacyMini(), loaf: state.loaf, box: state.box, treat: state.treat,
+            recipe: state.recipe, minis: state.minis, mini: legacyMini(), loaf: state.loaf, boxes: allPacks(), box: allPacks()[0] || state.box, treat: state.treat,
             customer: { name: d.name, email: d.email, phone: d.phone, pickup: d.pickup, notes: d.notes }
           })
         });
         const data = await res.json();
         if (!res.ok || !data.clientSecret) throw new Error(data.error || "Payment couldn't start.");
+        // An older payment server prices only one pack; never charge less than the order is worth
+        if (data.amount < Math.round(orderTotal() * 100))
+          throw new Error("Your total didn't match on our end, so we stopped before charging anything. Please message us to order.");
         const stripe = Stripe(STRIPE_KEY);
         const elements = stripe.elements({
           clientSecret: data.clientSecret,
