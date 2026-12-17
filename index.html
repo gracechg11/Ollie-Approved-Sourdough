@@ -416,7 +416,10 @@
     const legacyMini = () => { const ids = PRODUCTS.filter(p => state.minis[p.id]).map(p => p.id); return { qty: miniCount(), pref: ids.length === 1 ? ids[0] : "any" }; };
     const boxCount = () => Object.values(state.box.items).reduce((a, b) => a + b, 0);
     // Every pack in the order: the finished ones plus the one being filled (if it has any minis)
-    const allPacks = () => [...state.packs, ...(boxCount() ? [{ size: state.box.size, items: { ...state.box.items } }] : [])];
+    // Finished packs carry a qty (2 of the same box of 4, say); this list has one entry per box
+    const PACK_MAX = 10;
+    const allPacks = () => [...state.packs.flatMap(p => Array.from({ length: p.qty }, () => ({ size: p.size, items: p.items }))),
+      ...(boxCount() ? [{ size: state.box.size, items: { ...state.box.items } }] : [])];
     const nameOf = id => PRODUCTS.find(p => p.id === id).name;
 
     // ---- Week label & year ---------------------------------------------------
@@ -581,7 +584,8 @@
     // Back to step 1 to change the box size (flavors already picked are kept)
     document.getElementById("box-another").addEventListener("click", () => {
       if (boxCount() < state.box.size) return;
-      state.packs.push({ size: state.box.size, items: { ...state.box.items } });
+      if (allPacks().length >= PACK_MAX) return;
+      state.packs.push({ size: state.box.size, items: { ...state.box.items }, qty: 1 });
       Object.keys(state.box.items).forEach(k => state.box.items[k] = 0);
       document.getElementById("box-back").click();
       render();
@@ -613,8 +617,8 @@
       PRODUCTS.forEach(p => { if (state.loaf[p.id]) rows.push({ key: "loaf:" + p.id, pic: p.photo, name: /loaf/i.test(p.name) ? p.name : `${p.name} loaf`, n: state.loaf[p.id], each: loafPrice(p.id) }); });
       PRODUCTS.forEach(p => { if (state.minis[p.id]) rows.push({ key: "mini:" + p.id, pic: p.photo, small: true, name: `${p.name} mini`, n: state.minis[p.id], each: miniPrice(p.id) }); });
       const packNote = items => PRODUCTS.filter(p => items[p.id]).map(p => `${items[p.id]} ${p.name}`).join(", ");
-      state.packs.forEach((p, i) => rows.push({ key: "pack:" + i, pic: `assets/pack-box${p.size}.webp`, name: `Box of ${p.size} minis`, note: packNote(p.items), n: 1, each: boxPrice(p.size), whole: true }));
-      if (boxCount()) rows.push({ key: "box", pic: `assets/pack-box${state.box.size}.webp`, name: `Box of ${state.box.size} minis`, note: packNote(state.box.items) + (boxCount() < state.box.size ? `, ${state.box.size - boxCount()} more to pick` : ""), n: 1, each: boxPrice(state.box.size), whole: true });
+      state.packs.forEach((p, i) => rows.push({ key: "pack:" + i, pic: `assets/pack-box${p.size}.webp`, name: `Box of ${p.size} minis`, note: packNote(p.items), n: p.qty, each: boxPrice(p.size) }));
+      if (boxCount()) rows.push({ key: "box", pic: `assets/pack-box${state.box.size}.webp`, name: `Box of ${state.box.size} minis`, note: packNote(state.box.items) + (boxCount() < state.box.size ? `, ${state.box.size - boxCount()} more to pick` : ""), n: 1, each: boxPrice(state.box.size), whole: boxCount() < state.box.size });
       if (state.treat.qty) rows.push({ key: "treat", pic: "assets/bread-pretzel-bun.webp", small: true, name: TREAT.name, n: state.treat.qty, each: PRICES.treat });
       const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
       document.getElementById("cart-list").innerHTML = rows.length ? rows.map(r => `
@@ -633,8 +637,18 @@
       if (kind === "loaf") state.loaf[id] = Math.min(LOAF_MAX, Math.max(0, state.loaf[id] + d));
       if (kind === "mini") state.minis[id] = Math.min(LOAF_MAX, Math.max(0, state.minis[id] + d));
       if (kind === "treat") state.treat.qty = Math.min(TREAT.max, Math.max(0, state.treat.qty + d));
-      if (kind === "box") Object.keys(state.box.items).forEach(k => state.box.items[k] = 0);
-      if (kind === "pack") state.packs.splice(+id, 1);
+      const room = allPacks().length < PACK_MAX;
+      if (kind === "box" && d > 0 && room && boxCount() === state.box.size) {
+        // Another of the box being filled: it moves to the finished packs as 2, and a fresh box starts
+        state.packs.push({ size: state.box.size, items: { ...state.box.items }, qty: 2 });
+        Object.keys(state.box.items).forEach(k => state.box.items[k] = 0);
+        document.getElementById("box-back").click();
+      } else if (kind === "box" && d < 0) Object.keys(state.box.items).forEach(k => state.box.items[k] = 0);
+      if (kind === "pack") {
+        const pk = state.packs[+id];
+        if (d > 0 && room) pk.qty++;
+        if (d < 0 && --pk.qty <= 0) state.packs.splice(+id, 1);
+      }
       render();
     });
 
@@ -761,7 +775,7 @@
       });
       state.packs.forEach(pk => {
         const picks = PRODUCTS.filter(p => pk.items[p.id]).map(p => `${pk.items[p.id]} ${p.name}`).join(", ");
-        items.push({ text: `1 x Box of ${pk.size} mini loaves: ${picks}`, cost: boxPrice(pk.size) });
+        items.push({ text: `${pk.qty} x Box of ${pk.size} mini loaves: ${picks}`, cost: pk.qty * boxPrice(pk.size) });
       });
       const n = boxCount();
       if (n) {
