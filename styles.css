@@ -1059,8 +1059,9 @@ body.nav-open { overflow: hidden; }
   .menu-board .product .stepper output { min-width: 1.4rem; }
   .menu-board .qty-badge { width: 1.7rem; height: 1.7rem; font-size: .75rem; }
 }
-/* Phones: the xN count pops up above the bread, not on top of it */
+/* Phones: the xN count sits on the bread's top-right corner, layered on top of it */
 @media (max-width: 640px) {
-  .menu-board .product { padding-top: 2rem; }
-  .menu-board .qty-badge { top: 0; right: auto; left: 50%; translate: -50% 0; z-index: 2; width: auto; min-width: 1.9rem; height: 1.7rem; padding: 0 .45rem; font-size: .8rem; }
+  .menu-board .product { position: relative; }
+  .menu-board .product-photo { position: relative; }
+  .menu-board .qty-badge { top: .1rem; right: .2rem; left: auto; z-index: 3; width: auto; min-width: 1.9rem; height: 1.7rem; padding: 0 .45rem; font-size: .8rem; }
 }
