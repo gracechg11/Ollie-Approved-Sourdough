@@ -1026,3 +1026,7 @@ body.nav-open { overflow: hidden; }
 }
 /* + and − sit dead centre in their circles */
 .stepper button { display: inline-flex; align-items: center; justify-content: center; padding: 0; line-height: 0; font-family: system-ui, -apple-system, sans-serif; }
+/* Wide computer screens: one column per category when the order has loaves, minis and packs */
+@media (min-width: 1200px) {
+  .cart-panel .cart-list.two-col.three-col { max-width: none; columns: 3; column-gap: 2rem; }
+}

@@ -644,7 +644,9 @@
       // Long carts split into two columns on wide screens; each category (loaves, minis, packs) stays together
       const list = document.getElementById("cart-list");
       list.classList.toggle("two-col", rows.length > 5);
-      list.innerHTML = rows.length ? ["loaf", "mini", "pack", "treat"].map(c => rows.filter(r => r.cat === c)).filter(g => g.length)
+      const groups = ["loaf", "mini", "pack", "treat"].map(c => rows.filter(r => r.cat === c)).filter(g => g.length);
+      list.classList.toggle("three-col", rows.length > 5 && groups.length >= 3);
+      list.innerHTML = rows.length ? groups
         .map(g => `<li class="cart-group"><ul>${g.map(rowHtml).join("")}</ul></li>`).join("")
         : `<li class="empty">Nothing yet. Tap a bread to add it.</li>`;
       fitCartPanel();
