@@ -977,3 +977,6 @@ body.nav-open { overflow: hidden; }
   .cart-panel .cart-checkout { display: block; text-align: center; }
   .cart-panel::before { background-image: url("assets/basket-top.webp"); background-size: auto 96%; background-position: center 50%; }
 }
+
+/* Mini loaves: one card per flavor, with smaller bread than the 500g loaves */
+.product-grid[data-group="mini"] .product-photo img { width: 62%; margin-inline: auto; }
