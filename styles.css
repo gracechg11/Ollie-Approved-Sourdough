@@ -1002,3 +1002,17 @@ body.nav-open { overflow: hidden; }
 /* Total and Checkout sit at the bottom of the cart */
 .menu-board .menu-panel.cart-panel:not([hidden]) { display: flex; flex-direction: column; }
 .cart-panel .cart-total { margin-top: auto; padding-top: .8rem; }
+
+/* Banner proportions: logo and menu button share one centre line and matching edge margins */
+.hero { --bar-h: 120px; --bar-x: clamp(1.25rem, 4vw, 2.5rem); height: var(--bar-h); padding: 0 var(--bar-x); box-sizing: border-box; }
+.hero-logo { width: 270px; }
+.site-nav.over-hero .container { position: absolute; top: 0; left: 0; right: 0; width: auto; max-width: none; margin: 0; height: var(--bar-h, 120px); padding: 0 var(--bar-x, 2.5rem); display: flex; align-items: center; justify-content: flex-end; overflow: visible; }
+:root { --bar-h: 120px; --bar-x: clamp(1.25rem, 4vw, 2.5rem); }
+.menu-toggle { width: 52px; height: 52px; padding: 12px 10px; gap: 7px; margin: 0 -10px 0 0; }
+.menu-toggle span { height: 3px; }
+@media (max-width: 640px) {
+  :root, .hero { --bar-h: 84px; }
+  .hero-logo { width: 176px; }
+  .menu-toggle { width: 44px; height: 44px; padding: 11px 10px; gap: 6px; }
+  .menu-toggle span { height: 2.5px; }
+}
