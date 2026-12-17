@@ -691,7 +691,7 @@
       // With packs in the order, the loaves stay together on the left and the boxes stack on the right
       if (box && n) spots = spots.map(s => ({ ...s, x: 28 + (s.x - 50) * .44, w: s.w * .64, y: 31 + (s.y - 33) * .8 }));
       loaves.forEach((b, i) => {
-        const s = spots[i], alt = n === 4 ? (i + (i >> 1)) % 2 === 1 : i % 2 === 1, flipBag = alt, flipBread = alt, rot = Math.round(rnd(i, 3) * 16 - 8);
+        const s = spots[i], alt = n === 6 ? false : n === 4 ? (i + (i >> 1)) % 2 === 1 : i % 2 === 1, flipBag = alt, flipBread = alt, rot = Math.round(rnd(i, 3) * 16 - 8);
         out.push(`<span class="wrapped" style="left:${s.x}%;top:${(s.y / H * 100).toFixed(2)}%;width:${s.w}%;z-index:${s.z};transform:translate(-50%,-50%) rotate(${rot}deg)">` +
           `<span class="w-flip${flipBag ? " flipped" : ""}"><img class="w-fill" src="assets/bread-wrap-fill.webp" alt="" />` +
           `<img class="w-bread${b.src.includes("pretzel") ? " pretzel" : ""}${flipBread ? " flipped" : ""}" src="${b.src}" alt="" />` +
