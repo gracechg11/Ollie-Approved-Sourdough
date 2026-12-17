@@ -622,7 +622,10 @@
       for (let i = 0; i < state.treat.qty; i++) pics.push({ src: "assets/bread-pretzel-bun.webp", treat: true });
       // Loaves come wrapped in Grace's tied bag and stand in a row (two staggered rows past 3);
       // up to 3 minis and the sweet treat sit unwrapped in front. The list has the full count.
-      const pileHtml = arrangeOrder(pics.filter(p => p.big).slice(0, 6), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)], allPacks().map(p => p.size));
+      // More than the picture can show (over 6 loaves or over 3 packs): add Grace's shopping bags, one per extra 6 loaves / 3 packs
+      const bigCount = pics.filter(p => p.big).length, packCount = allPacks().length;
+      const extraBags = Math.min(3, Math.ceil(Math.max(0, bigCount - 6) / 6) + Math.ceil(Math.max(0, packCount - 3) / 3));
+      const pileHtml = arrangeOrder(pics.filter(p => p.big).slice(0, 6), [...minis.slice(0, 3), ...pics.filter(p => p.treat).slice(0, 1)], allPacks().map(p => p.size), extraBags);
       document.querySelectorAll(".cart-pile").forEach(el => el.innerHTML = pileHtml);
       document.getElementById("cart-empty").hidden = pics.length + minis.length + allPacks().length > 0;
 
@@ -679,7 +682,7 @@
     // fixed seed, so the same order always looks the same but each loaf sits a little differently.
     // Grace's mini bag: "under" = white layer beneath the bread (as drawn), "over" = white layer on top, "none" = no white layer
     const MINI_BAG = new URLSearchParams(location.search).get("minibag") || "under";
-    function arrangeOrder(loaves, smalls, boxes = []) {
+    function arrangeOrder(loaves, smalls, boxes = [], bags = 0) {
       const box = boxes[0] || 0;
       const H = 100 / 1.45, out = [];
       const rnd = (i, k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233 + loaves.length * 3.7) * 43758.5453; return x - Math.floor(x); };
@@ -733,6 +736,13 @@
           `<img class="w-bread mini" src="${it.src}" alt="" />` +
           `<img class="w-wrap" src="assets/${MINI_BAG === "over" ? "mini-bag-white-on-top" : "mini-bag"}.webp" alt="" /></span></span>`);
       });
+      if (bags) {
+        // Shopping bags stand at the back left on the same ground line; the rest of the order shrinks to make room
+        const bagW = 26, bagH = bagW * 843 / 642, bagsW = bagW * (1 + (bags - 1) * .5), sx = (100 - bagsW * .8) / 100;
+        const bagHtml = Array.from({ length: bags }, (_, i) => `<img class="loose shop-bag" src="assets/shop-bag.webp" alt="" style="left:${(2 + bagW / 2 + i * bagW * .5).toFixed(2)}%;` +
+          `top:${((G - bagH / 2 - (bags - 1 - i) * 1.5) / H * 100).toFixed(2)}%;width:${bagW}%;z-index:${i};transform:translate(-50%,-50%) rotate(${[-2, 3, -1][i]}deg)" />`).join("");
+        return bagHtml + `<span class="pile-shift" style="transform-origin:100% ${(G / H * 100).toFixed(2)}%;transform:scale(${sx.toFixed(3)})">${out.join("")}</span>`;
+      }
       return out.join("");
     }
 
