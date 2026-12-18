@@ -395,7 +395,7 @@ footer p { color: var(--olive); }
 @media (max-width: 760px) { .garland-border { height: 58px; } }
 
 /* ---------- About page: hand-lettered headings ---------- */
-.about-hero h1.lettered img { width: min(92vw, 820px); }
+.about-hero h1.lettered img { width: min(92vw, 720px); }
 #story-title img { width: min(78vw, 360px); }
 #ing-title img { width: min(90vw, 540px); }
 #compare-title img { width: min(90vw, 480px); }
@@ -518,7 +518,7 @@ footer.pattern-bg { border-top: 0; }
 /* ---------- About: intro photo + two-line heading on phones ---------- */
 .about-hero img.hero-photo { display: block; width: min(100%, 620px); margin: 1.75rem auto 0; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 60%; border-radius: var(--radius); box-shadow: 0 14px 30px rgba(43,50,16,.18); }
 @media (max-width: 760px) {
-  .about-hero h1.lettered img { width: min(78vw, 300px); }
+  .about-hero h1.lettered img { width: min(96vw, 440px); }
   .about-hero img.hero-photo { aspect-ratio: 4 / 3; margin-top: 1.25rem; }
 }
 
@@ -1128,3 +1128,18 @@ body.nav-open { overflow: hidden; }
   .menu-toggle { width: 40px; height: 40px; padding: 10px 9px; gap: 5px; margin: 0 6px 0 0; }
   .menu-toggle span { height: 1.8px; }
 }
+
+/* ---------- About: top heading. Words in the site font, wrapped around Grace's loaf ---------- */
+/* Sizes are in cqw (percent of the heading's width), so the words and the loaf scale together. */
+.loaf-heading { margin: .5rem 0 clamp(1.5rem, 4vw, 2.5rem); line-height: 1; }
+.loaf-title { position: relative; display: block; container-type: inline-size; width: min(90vw, 820px); margin-inline: auto; aspect-ratio: 1641 / 833; }
+/* Computers: as wide as the page, but never taller than the screen leaves room for. */
+@media (min-width: 761px) { .loaf-title { width: min(100%, (100svh - 250px) * 1641 / 833); } }
+.about-hero .loaf-title img.loaf-title-loaf { position: absolute; left: 20.66cqw; top: 0; width: 53.75cqw; height: auto; margin: 0; max-width: none; }
+.loaf-title-words { position: absolute; inset: 0 auto auto 0; width: 100cqw; padding-top: 2.4cqw; display: flex; flex-direction: column; text-align: left; font-family: "Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif; font-variation-settings: normal; font-size: 13.5cqw; line-height: 1.17; font-weight: 400; letter-spacing: -.02em; color: var(--olive); }
+.loaf-title-words > span { display: flex; justify-content: space-between; }
+
+/* About intro line: break after "ferment." everywhere; on phones also after "ingredients." and "batches," */
+.about-answer { max-width: none !important; }
+.about-answer .br-phone { display: none; }
+@media (max-width: 760px) { .about-answer .br-phone { display: inline; } }
