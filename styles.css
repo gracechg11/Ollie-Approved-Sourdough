@@ -1141,6 +1141,21 @@ body.nav-open { overflow: hidden; }
 @media (max-width: 760px) { .about-answer .br-phone { display: inline; } }
 
 
-/* ---------- Home: menu heading as Helvetica text ---------- */
-#hungry-title.text-title { font-family: var(--display); font-weight: 400; letter-spacing: -.02em; line-height: 1.05; font-size: clamp(2.4rem, 8.5vw, 5rem); color: var(--olive); }
-@media (min-width: 761px) { #hungry-title.text-title { white-space: nowrap; } .section-head:has(#hungry-title.text-title) { max-width: none; } }
+/* ---------- Home: "Are you hungry?" sign-up pop-up ---------- */
+.hungry-pop { width: min(92vw, 440px); border: 0; border-radius: var(--radius); padding: 1.25rem 1.75rem 1.75rem; background: var(--cream); color: var(--ink); text-align: center; box-shadow: 0 24px 60px rgba(43,50,16,.35); }
+.hungry-pop::backdrop { background: rgba(43,50,16,.45); }
+.hungry-pop[open] { animation: hungry-pop-in .25s ease-out; }
+@keyframes hungry-pop-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+.hungry-pop h2 { font-weight: 400; letter-spacing: -.02em; font-size: clamp(2.3rem, 9vw, 3rem); line-height: 1; margin: 0 0 .6rem; }
+.hungry-pop p { color: var(--muted); margin: 0 0 1.1rem; }
+.hungry-pop-close-row { display: flex; justify-content: flex-end; margin: 0 -.75rem 0 0; }
+.hungry-pop-x { font: inherit; font-size: 1.6rem; line-height: 1; background: none; border: 0; color: var(--olive); cursor: pointer; padding: .2rem .5rem; }
+#hungry-pop-form { display: grid; gap: .6rem; }
+#hungry-pop-email { font: inherit; padding: .8rem 1rem; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+#hungry-pop-email:focus { outline: 2px solid var(--olive); outline-offset: 1px; }
+#hungry-pop-form .btn { width: 100%; justify-content: center; }
+.hungry-pop-msg { min-height: 1.2em; font-size: .9rem; margin: 0 !important; }
+.hungry-pop-skip { font: inherit; font-size: .9rem; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; margin-top: .4rem; }
+#hungry-pop-done .btn { width: 100%; justify-content: center; }
+.hungry-pop h2:focus { outline: none; }
+.hungry-pop-x:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; border-radius: 8px; }
