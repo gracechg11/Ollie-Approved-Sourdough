@@ -1,6 +1,7 @@
 // Ollie Approved Sourdough: payment "back office" (Cloudflare Worker).
 // It works out the price itself and asks Stripe to start a card / Apple Pay charge.
 // The Stripe secret key is NOT in this file: add it in Cloudflare as a secret named STRIPE_SECRET_KEY.
+// Cloudflare builds it from the worker folder of this repo on every push to main (Settings > Build, root directory /worker).
 
 // Both domains stay allowed while the site moves from ollie-approved.com to ollieapproved.com.
 const ALLOWED_ORIGINS = [
