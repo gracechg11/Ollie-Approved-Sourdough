@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Stand-ins for the brand fonts (brand-font notes are at the top of styles.css). -->
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Questrial&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://js.stripe.com/v3/" defer></script>
   <script src="assets/scene.js"></script>
@@ -84,7 +84,7 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow" id="week-label">This week's bake</span>
-          <h2 id="hungry-title" class="lettered"><img src="assets/title-how-hungry.webp" alt="How hungry are you?" width="1300" height="138" /></h2>
+          <h2 id="hungry-title" class="sr-only">This week&rsquo;s menu</h2>
           <p>This week&rsquo;s loaves are below. Tap a tab to see minis, treats or packs.</p>
         </div>
 
@@ -921,17 +921,18 @@
         const data = await res.json();
         if (!res.ok || !data.clientSecret) throw new Error(data.error || "Payment couldn't start.");
         // An older payment server prices only one pack; never charge less than the order is worth
-        if (data.amount < Math.round(orderTotal() * 100))
+        if (data.amount + (data.discount || 0) < Math.round(orderTotal() * 100))
           throw new Error("Your total didn't match on our end, so we stopped before charging anything. Please message us to order.");
         const stripe = Stripe(STRIPE_KEY);
         const elements = stripe.elements({
           clientSecret: data.clientSecret,
-          appearance: { theme: "stripe", variables: { colorPrimary: "#2B3210", colorText: "#2B3210", borderRadius: "10px", fontFamily: "Questrial, system-ui, sans-serif" } }
+          appearance: { theme: "stripe", variables: { colorPrimary: "#2B3210", colorText: "#2B3210", borderRadius: "10px", fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" } }
         });
         elements.create("payment", { layout: "tabs" }).mount("#payment-element");
         payment = { stripe, elements, amount: data.amount, lines: data.lines, name: d.name, pickup: d.pickup };
         $("pay-step").hidden = false;
         submitBtn.textContent = `Pay ${money(data.amount / 100)}`;
+        if (data.gift) showStatus("success", `Thanks for signing up! ${data.discount ? `You save ${money(data.discount / 100)}.` : "Your gift is added to your order."}`);
         $("pay-step").scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (err) {
         showStatus("fail", (err.message || "Payment couldn't start.") + " Please try again.");
@@ -1022,6 +1023,59 @@
       scrim.addEventListener("click", () => setOpen(false));
       document.querySelectorAll("#nav-drawer a").forEach(a => a.addEventListener("click", () => setOpen(false)));
       addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) { setOpen(false); toggle.focus(); } });
+    })();
+  </script>
+  <!-- "Are you hungry?" pop-up: shows once, 10 seconds after the page opens -->
+  <dialog id="hungry-pop" class="hungry-pop" aria-labelledby="hungry-pop-title">
+    <form method="dialog" class="hungry-pop-close-row"><button class="hungry-pop-x" aria-label="Close">&times;</button></form>
+    <div id="hungry-pop-ask">
+      <h2 id="hungry-pop-title" tabindex="-1" autofocus>Are you hungry?</h2>
+      <p>Sign up with your email and get <strong>$3 off your first order of $20 or more</strong>, plus a heads-up when each week&rsquo;s bake is ready.</p>
+      <form id="hungry-pop-form" novalidate>
+        <label class="sr-only" for="hungry-pop-email">Email</label>
+        <input type="email" id="hungry-pop-email" autocomplete="email" placeholder="you@email.com" required />
+        <button class="btn" type="submit">Get $3 off</button>
+        <p class="hungry-pop-msg" id="hungry-pop-msg" role="status"></p>
+      </form>
+      <form method="dialog"><button class="hungry-pop-skip">No thanks</button></form>
+    </div>
+    <div id="hungry-pop-done" hidden>
+      <h2>You&rsquo;re in!</h2>
+      <p>Your $3 comes off automatically at payment when you order $20 or more with this email.</p>
+      <form method="dialog"><button class="btn">Start my order</button></form>
+    </div>
+  </dialog>
+  <script>
+    (() => {
+      const pop = document.getElementById("hungry-pop");
+      const KEY = "ollie-hungry-pop";
+      if (!pop || !pop.showModal || localStorage.getItem(KEY)) return;
+      const timer = setTimeout(() => {
+        if (document.querySelector("dialog[open]")) return; // don't stack on another open window
+        pop.showModal(); localStorage.setItem(KEY, "seen");
+      }, 10000);
+      const form = document.getElementById("hungry-pop-form"), input = document.getElementById("hungry-pop-email"), msg = document.getElementById("hungry-pop-msg");
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const email = input.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please enter a valid email address."; input.focus(); return; }
+        const btn = form.querySelector("button"); btn.disabled = true; msg.textContent = "Signing you up…";
+        try {
+          const res = await fetch("https://ollie-payments.grace-chung.workers.dev/subscribe", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "Sign-up didn't go through.");
+          localStorage.setItem(KEY, "joined");
+          const f = document.getElementById("f-email"); if (f && !f.value) f.value = email;
+          document.getElementById("hungry-pop-ask").hidden = true;
+          document.getElementById("hungry-pop-done").hidden = false;
+        } catch (err) {
+          msg.textContent = (err.message || "Sign-up didn't go through.") + " Please try again.";
+        }
+        btn.disabled = false;
+      });
+      pop.addEventListener("click", e => { if (e.target === pop) pop.close(); }); // tap outside to close
     })();
   </script>
 </body>
