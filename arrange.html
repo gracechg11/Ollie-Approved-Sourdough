@@ -26,8 +26,6 @@
     .ar-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #F4EEE3; border-top: 1px solid rgba(43,50,16,.2); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; z-index: 50; }
     .ar-status { font-size: .85rem; text-align: center; width: 100%; min-height: 1.1em; }
     .ar-flag { font-size: .8rem; padding: 2px 8px; border-radius: 99px; background: #e8e2d2; }
-    details.ar-setup { margin-top: 18px; font-size: .9rem; }
-    details.ar-setup input { width: 100%; font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #2B3210; box-sizing: border-box; margin: 6px 0; }
   </style>
 </head>
 <body class="arrange">
@@ -46,26 +44,18 @@
       <button class="ar-btn" id="copyFrom">Copy layout from…</button>
       <span class="ar-flag" id="flag"></span>
     </div>
-    <details class="ar-setup">
-      <summary>One-time setup for “Save to website”</summary>
-      <p>Saving writes your layouts straight to the website (it updates in about a minute). It needs a GitHub key that can only change this site’s files. Make one at github.com → Settings → Developer settings → Fine-grained tokens: choose only the <b>Ollie-Approved-Sourdough</b> repository and give it <b>Contents: Read and write</b>. Paste it here. It stays on this device only.</p>
-      <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" />
-      <button class="ar-btn" id="saveToken">Keep key on this device</button>
-      <button class="ar-btn" id="forgetToken">Forget key</button>
-    </details>
   </div>
   <div class="ar-bar">
     <button class="ar-btn" id="preview">Preview on this device</button>
     <button class="ar-btn" id="stopPreview">Stop preview</button>
-    <button class="ar-btn" id="copy">Copy layouts</button>
-    <button class="ar-btn primary" id="save">Save to website</button>
+    <button class="ar-btn primary" id="copy">Copy layouts</button>
     <div class="ar-status" id="status"></div>
   </div>
 
   <script src="assets/scene.js"></script>
   <script>
   (function () {
-    const S = OASScene, REPO = "gracechg11/Ollie-Approved-Sourdough", FILE = "assets/layouts.json";
+    const S = OASScene;
     const LOAVES = ["assets/bread-pretzel-bun.webp", "assets/bread-mock-loaf.webp", "assets/bread-pretzel-bun.webp"];
     const MINIS = ["assets/bread-mock-loaf.webp", "assets/bread-pretzel-bun.webp", "assets/bread-mock-loaf.webp"];
     const keys = S.allKeys();
@@ -157,24 +147,8 @@
     $("stopPreview").addEventListener("click", () => { localStorage.removeItem("oas-layouts-preview"); status("Preview off. This device shows the website’s saved layouts again."); });
     $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(exportJson()); status("Copied. You can paste it to Claude."); } catch (e) { status("Couldn’t copy on this device."); } });
 
-    // Save to website: writes assets/layouts.json through GitHub with the key kept on this device
-    $("token").value = localStorage.getItem("oas-gh-token") || "";
-    $("saveToken").addEventListener("click", () => { localStorage.setItem("oas-gh-token", $("token").value.trim()); status("Key kept on this device."); });
-    $("forgetToken").addEventListener("click", () => { localStorage.removeItem("oas-gh-token"); $("token").value = ""; status("Key removed from this device."); });
-    $("save").addEventListener("click", async () => {
-      const token = localStorage.getItem("oas-gh-token");
-      if (!token) { document.querySelector("details.ar-setup").open = true; status("Add your GitHub key first (setup below), or use Copy layouts."); return; }
-      status("Saving…");
-      const api = `https://api.github.com/repos/${REPO}/contents/${FILE}`, h = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
-      try {
-        const cur = await fetch(api + "?ref=main", { headers: h });
-        const sha = cur.ok ? (await cur.json()).sha : undefined;
-        const body = { message: "Update checkout picture layouts (arrange.html)", content: btoa(unescape(encodeURIComponent(exportJson()))), branch: "main", ...(sha ? { sha } : {}) };
-        const r = await fetch(api, { method: "PUT", headers: h, body: JSON.stringify(body) });
-        if (!r.ok) throw new Error((await r.json()).message || r.status);
-        status("Saved. The website updates in about a minute."); localStorage.removeItem("oas-layouts-draft");
-      } catch (e) { status("Couldn’t save: " + e.message); }
-    });
+    // No GitHub key is kept here: send copied layouts to Claude to put them on the site.
+    localStorage.removeItem("oas-gh-token");
 
     // Start from the website's saved layouts (or this device's preview)
     S.ready.then(({ file }) => {
