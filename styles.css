@@ -1143,3 +1143,7 @@ body.nav-open { overflow: hidden; }
 .about-answer { max-width: none !important; }
 .about-answer .br-phone { display: none; }
 @media (max-width: 760px) { .about-answer .br-phone { display: inline; } }
+
+/* ---------- Home: "POV: You are hungry." in the same Helvetica-style font as the About heading ---------- */
+#hungry-title.helv-title { font-family: "Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif; font-variation-settings: normal; font-weight: 400; letter-spacing: -.02em; line-height: 1.05; font-size: clamp(2.6rem, 9vw, 6rem); color: var(--olive); }
+@media (min-width: 761px) { #hungry-title.helv-title { white-space: nowrap; max-width: none; font-size: clamp(3.5rem, 6.5vw, 5.75rem); } .section-head:has(#hungry-title.helv-title) { max-width: none; } }
