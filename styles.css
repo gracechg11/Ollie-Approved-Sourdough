@@ -1139,7 +1139,7 @@ body.nav-open { overflow: hidden; }
 .loaf-title-words { position: absolute; inset: 0 auto auto 0; width: 100cqw; padding-top: 2.4cqw; display: flex; flex-direction: column; text-align: left; font-family: "Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif; font-variation-settings: normal; font-size: 13.5cqw; line-height: 1.17; font-weight: 400; letter-spacing: -.02em; color: var(--olive); }
 .loaf-title-words > span { display: flex; justify-content: space-between; }
 
-/* About intro line: break after "ferment." on computers, after "batches," on phones */
+/* About intro line: break after "ferment." everywhere; on phones also after "ingredients." and "batches," */
 .about-answer { max-width: none !important; }
 .about-answer .br-phone { display: none; }
-@media (max-width: 760px) { .about-answer .br-pc { display: none; } .about-answer .br-phone { display: inline; } }
+@media (max-width: 760px) { .about-answer .br-phone { display: inline; } }
