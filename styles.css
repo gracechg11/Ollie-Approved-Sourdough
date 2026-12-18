@@ -1138,7 +1138,3 @@ body.nav-open { overflow: hidden; }
 .about-hero .loaf-title img.loaf-title-loaf { position: absolute; left: 20.66cqw; top: 0; width: 53.75cqw; height: auto; margin: 0; max-width: none; }
 .loaf-title-words { position: absolute; inset: 0 auto auto 0; width: 100cqw; padding-top: 2.4cqw; display: flex; flex-direction: column; text-align: left; font-family: "Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif; font-variation-settings: normal; font-size: 13.5cqw; line-height: 1.17; font-weight: 400; letter-spacing: -.02em; color: var(--olive); }
 .loaf-title-words > span { display: flex; justify-content: space-between; }
-/* Copy of the words, cut to the loaf's shape. Olive by default; cream with .overlap-cream. */
-.loaf-title-over { position: absolute; left: 20.66cqw; top: 0; width: 53.75cqw; height: 100%; overflow: hidden; -webkit-mask: url("assets/about-loaf.webp") 0 0 / 100% 100% no-repeat; mask: url("assets/about-loaf.webp") 0 0 / 100% 100% no-repeat; display: none; }
-.loaf-title-over .loaf-title-words { left: -20.66cqw; color: var(--cream); }
-.overlap-cream .loaf-title-over { display: block; }
