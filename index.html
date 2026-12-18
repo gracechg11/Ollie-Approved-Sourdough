@@ -932,7 +932,7 @@
         payment = { stripe, elements, amount: data.amount, lines: data.lines, name: d.name, pickup: d.pickup };
         $("pay-step").hidden = false;
         submitBtn.textContent = `Pay ${money(data.amount / 100)}`;
-        if (data.gift) showStatus("success", `Thanks for signing up! ${data.discount ? `You save ${money(data.discount / 100)}.` : "A free mini loaf is added to your order."}`);
+        if (data.gift) showStatus("success", `Thanks for signing up! ${data.discount ? `You save ${money(data.discount / 100)}.` : "Your gift is added to your order."}`);
         $("pay-step").scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (err) {
         showStatus("fail", (err.message || "Payment couldn't start.") + " Please try again.");
@@ -1030,18 +1030,18 @@
     <form method="dialog" class="hungry-pop-close-row"><button class="hungry-pop-x" aria-label="Close">&times;</button></form>
     <div id="hungry-pop-ask">
       <h2 id="hungry-pop-title" tabindex="-1" autofocus>Are you hungry?</h2>
-      <p>Sign up with your email and get a <strong>free mini loaf</strong> ($3 value) with your first order, plus a heads-up when each week&rsquo;s bake is ready.</p>
+      <p>Sign up with your email and get <strong>$3 off your first order of $20 or more</strong>, plus a heads-up when each week&rsquo;s bake is ready.</p>
       <form id="hungry-pop-form" novalidate>
         <label class="sr-only" for="hungry-pop-email">Email</label>
         <input type="email" id="hungry-pop-email" autocomplete="email" placeholder="you@email.com" required />
-        <button class="btn" type="submit">Get my free mini</button>
+        <button class="btn" type="submit">Get $3 off</button>
         <p class="hungry-pop-msg" id="hungry-pop-msg" role="status"></p>
       </form>
       <form method="dialog"><button class="hungry-pop-skip">No thanks</button></form>
     </div>
     <div id="hungry-pop-done" hidden>
       <h2>You&rsquo;re in!</h2>
-      <p>Your free mini loaf is added automatically when you order with this email.</p>
+      <p>Your $3 comes off automatically at payment when you order $20 or more with this email.</p>
       <form method="dialog"><button class="btn">Start my order</button></form>
     </div>
   </dialog>

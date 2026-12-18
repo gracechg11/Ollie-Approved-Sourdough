@@ -28,7 +28,7 @@ const FLAVORED = ["honey-walnut", "blueberry-lemon"];
 //   "free-mini"  a free mini loaf, baker's choice, added to the order at $0
 //   "dollars"    SIGNUP_DOLLARS off when the order is at least SIGNUP_MIN dollars
 //   "percent"    SIGNUP_PERCENT off the order
-const SIGNUP_OFFER = "free-mini";
+const SIGNUP_OFFER = "dollars";
 const SIGNUP_PERCENT = 10, SIGNUP_DOLLARS = 3, SIGNUP_MIN = 20;
 const SIGNUP_CODE = "HUNGRY"; // tags the payment, so each email gets the gift once
 
