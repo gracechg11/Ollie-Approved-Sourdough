@@ -36,10 +36,13 @@ function priceOrder(o) {
     const q = int(n); if (!q || !NAMES[id]) continue;
     total += (PRICES.loaf[id] + (organic ? PRICES.loafOrganic : 0)) * q; lines.push(`${q} x ${NAMES[id]} loaf (500g)`);
   }
-  const size = Number(o.box?.size);
-  const items = Object.entries(o.box?.items || {}).filter(([id]) => NAMES[id]).map(([id, n]) => [id, int(n, 6)]).filter(([, n]) => n);
-  const count = items.reduce((a, [, n]) => a + n, 0);
-  if (count) {
+  // Packs: newer pages send boxes: [{ size, items }, ...]; older ones send a single box
+  const packs = Array.isArray(o.boxes) ? o.boxes.slice(0, 10) : o.box ? [o.box] : [];
+  for (const box of packs) {
+    const size = Number(box?.size);
+    const items = Object.entries(box?.items || {}).filter(([id]) => NAMES[id]).map(([id, n]) => [id, int(n, 6)]).filter(([, n]) => n);
+    const count = items.reduce((a, [, n]) => a + n, 0);
+    if (!count) continue;
     if (!PRICES.box[size] || count !== size) throw new Error(`Please fill your box with exactly ${PRICES.box[size] ? size : "4 or 6"} mini loaves.`);
     total += PRICES.box[size] + (organic ? PRICES.boxOrganic[size] : 0);
     lines.push(`Box of ${size}: ` + items.map(([id, n]) => `${n} x ${NAMES[id]}`).join(", "));

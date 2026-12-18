@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Arrange the checkout picture · Ollie Approved</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body.arrange { margin: 0; background: #F4EEE3; font-family: Questrial, system-ui, sans-serif; color: #2B3210; }
+    .ar-wrap { max-width: 900px; margin: 0 auto; padding: 14px 14px 140px; }
+    .ar-wrap h1 { font-size: 1.25rem; margin: .2rem 0 .3rem; }
+    .ar-help { font-size: .9rem; margin: 0 0 .8rem; opacity: .8; }
+    .ar-pick { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .ar-pick select { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 10px; border-radius: 10px; border: 1.5px solid #2B3210; background: #fff; color: inherit; }
+    .ar-btn { font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #2B3210; background: #fff; color: #2B3210; cursor: pointer; }
+    .ar-btn.primary { background: #2B3210; color: #F4EEE3; }
+    .ar-btn:disabled { opacity: .4; }
+    .ar-stage { position: relative; border-radius: 16px; overflow: hidden; background: #FBF7EF; border: 1.5px dashed rgba(43,50,16,.35); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .ar-stage .cart-pile > * { cursor: grab; touch-action: none; } /* only the pieces grab the finger; the page still scrolls elsewhere */
+    .ar-stage .cart-pile .sel { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px #1a73e8) drop-shadow(0 0 2px #1a73e8); }
+    .ar-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; min-height: 44px; align-items: center; }
+    .ar-tools .ar-label { font-size: .9rem; margin-right: 4px; }
+    .ar-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #F4EEE3; border-top: 1px solid rgba(43,50,16,.2); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; z-index: 50; }
+    .ar-status { font-size: .85rem; text-align: center; width: 100%; min-height: 1.1em; }
+    .ar-flag { font-size: .8rem; padding: 2px 8px; border-radius: 99px; background: #e8e2d2; }
+  </style>
+</head>
+<body class="arrange">
+  <div class="ar-wrap">
+    <h1>Arrange the checkout picture</h1>
+    <p class="ar-help">Pick a scene, then drag the pieces. Tap a piece to resize, turn or flip it. Every order uses one of these scenes, and any bread fills its spots, so new menu items need no new layouts.</p>
+    <div class="ar-pick">
+      <button class="ar-btn" id="prev" aria-label="Previous scene">‹</button>
+      <select id="scene"></select>
+      <button class="ar-btn" id="next" aria-label="Next scene">›</button>
+    </div>
+    <div class="ar-stage" id="stage"><div class="cart-pile" id="pile"></div></div>
+    <div class="ar-tools" id="tools"><span class="ar-label">Tap a piece to change it.</span></div>
+    <div class="ar-tools">
+      <button class="ar-btn" id="reset">Reset this scene</button>
+      <button class="ar-btn" id="copyFrom">Copy layout from…</button>
+      <span class="ar-flag" id="flag"></span>
+    </div>
+  </div>
+  <div class="ar-bar">
+    <button class="ar-btn" id="preview">Preview on this device</button>
+    <button class="ar-btn" id="stopPreview">Stop preview</button>
+    <button class="ar-btn primary" id="copy">Copy layouts</button>
+    <div class="ar-status" id="status"></div>
+  </div>
+
+  <script src="assets/scene.js"></script>
+  <script>
+  (function () {
+    const S = OASScene;
+    const LOAVES = ["assets/bread-pretzel-bun.webp", "assets/bread-mock-loaf.webp", "assets/bread-pretzel-bun.webp"];
+    const MINIS = ["assets/bread-mock-loaf.webp", "assets/bread-pretzel-bun.webp", "assets/bread-mock-loaf.webp"];
+    const keys = S.allKeys();
+    let layouts = {}, edited = new Set(), current = keys[0], sel = null, fit = null, items = [];
+    const $ = id => document.getElementById(id);
+    const status = t => { $("status").textContent = t; };
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const slotsOf = k => layouts[k] || (layouts[k] = clone(S.defaultLayout(k)));
+
+    function fillSelect() {
+      $("scene").innerHTML = keys.map((k, i) => `<option value="${k}">${i + 1}. ${S.label(k)}${edited.has(k) ? "  ✓ arranged" : ""}</option>`).join("");
+      $("scene").value = current;
+    }
+    function draw(holdFit) {
+      const s = S.parseKey(current);
+      items = S.fill(slotsOf(current), {
+        loaves: LOAVES.slice(0, s.n).map(src => ({ src })), smalls: MINIS.slice(0, s.ms).map(src => ({ src })),
+        boxes: s.box ? [4, 6, 4] : []
+      });
+      if (!holdFit || !fit) fit = items.length ? S.fitOf(items) : null;
+      $("pile").innerHTML = items.length ? S.render(items, fit) : "";
+      if (sel) $("pile").querySelectorAll("[data-idx]").forEach(el => { if (items[+el.dataset.idx].slotRef === sel) el.classList.add("sel"); });
+      $("flag").textContent = edited.has(current) ? "Arranged by you" : "Starting layout";
+      tools();
+    }
+    const NAMES = { box: "Box stack", bag: "Bag", loaf: "Loaf", small: "Mini" };
+    function tools() {
+      const t = $("tools");
+      if (!sel) { t.innerHTML = `<span class="ar-label">Tap a piece to change it.</span>`; return; }
+      t.innerHTML = `<span class="ar-label"><b>${NAMES[sel.slot]}</b></span>` +
+        [["smaller", "− Smaller"], ["bigger", "+ Bigger"], ["left", "⟲ Turn"], ["right", "⟳ Turn"], ["flip", "⇋ Flip"], ["back", "Send back"], ["front", "Bring front"]]
+          .map(([a, l]) => `<button class="ar-btn" data-act="${a}">${l}</button>`).join("");
+    }
+    function changed() { edited.add(current); fillSelect(); localStorage.setItem("oas-layouts-draft", exportJson()); }
+    $("tools").addEventListener("click", e => {
+      const a = e.target.dataset.act; if (!a || !sel) return;
+      if (a === "smaller") sel.w = +(sel.w * .94).toFixed(3);
+      if (a === "bigger") sel.w = +(sel.w * 1.06).toFixed(3);
+      if (a === "left") sel.rot = (sel.rot || 0) - 3;
+      if (a === "right") sel.rot = (sel.rot || 0) + 3;
+      if (a === "flip") sel.flip = !sel.flip;
+      const zs = slotsOf(current).map(s => s.z);
+      if (a === "back") sel.z = Math.min(...zs) - 1;
+      if (a === "front") sel.z = Math.max(...zs) + 1;
+      changed(); draw(true);
+    });
+
+    // Dragging: positions are in loaf units; 1 unit = fit.k % of the stage width
+    let drag = null;
+    $("stage").addEventListener("pointerdown", e => {
+      const el = e.target.closest("[data-idx]");
+      if (!el) { sel = null; draw(true); return; }
+      sel = items[+el.dataset.idx].slotRef;
+      drag = { x: e.clientX, y: e.clientY, sx: sel.x, sb: sel.b, moved: false };
+      $("stage").setPointerCapture(e.pointerId);
+      draw(true);
+    });
+    $("stage").addEventListener("pointermove", e => {
+      if (!drag || !fit) return;
+      const unit = $("stage").clientWidth * fit.k / 100;
+      sel.x = +(drag.sx + (e.clientX - drag.x) / unit).toFixed(3);
+      sel.b = +(drag.sb + (e.clientY - drag.y) / unit).toFixed(3);
+      drag.moved = true; draw(true);
+    });
+    const end = () => { if (drag && drag.moved) { changed(); draw(false); } drag = null; };
+    $("stage").addEventListener("pointerup", end);
+    $("stage").addEventListener("pointercancel", end);
+
+    function go(k) { current = k; sel = null; fillSelect(); draw(false); }
+    $("scene").addEventListener("change", e => go(e.target.value));
+    $("prev").addEventListener("click", () => go(keys[(keys.indexOf(current) - 1 + keys.length) % keys.length]));
+    $("next").addEventListener("click", () => go(keys[(keys.indexOf(current) + 1) % keys.length]));
+    $("reset").addEventListener("click", () => { layouts[current] = clone(S.defaultLayout(current)); edited.delete(current); sel = null; fillSelect(); draw(false); localStorage.setItem("oas-layouts-draft", exportJson()); });
+    $("copyFrom").addEventListener("click", () => {
+      const pick = prompt("Copy the layout from which scene number?\n" + keys.map((k, i) => `${i + 1}. ${S.label(k)}`).join("\n"));
+      const k = keys[(+pick || 0) - 1]; if (!k || k === current) return;
+      const from = slotsOf(k), to = slotsOf(current);
+      // copy matching pieces in order (box with box, 1st loaf with 1st loaf, …)
+      const byType = t => from.filter(s => s.slot === t);
+      ["box", "bag", "loaf", "small"].forEach(t => { const src = byType(t); to.filter(s => s.slot === t).forEach((s, i) => { if (src[i]) Object.assign(s, clone(src[i])); }); });
+      changed(); draw(false);
+    });
+
+    function exportJson() {
+      const out = {}; edited.forEach(k => { out[k] = layouts[k]; });
+      return JSON.stringify({ note: "Checkout picture layouts, made in arrange.html. Scenes not listed use the starting layout.", layouts: out }, null, 1);
+    }
+    $("preview").addEventListener("click", () => { localStorage.setItem("oas-layouts-preview", exportJson()); status("Preview is on for this device. Open the shop and add things to your basket to see it."); });
+    $("stopPreview").addEventListener("click", () => { localStorage.removeItem("oas-layouts-preview"); status("Preview off. This device shows the website’s saved layouts again."); });
+    $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(exportJson()); status("Copied. You can paste it to Claude."); } catch (e) { status("Couldn’t copy on this device."); } });
+
+    // No GitHub key is kept here: send copied layouts to Claude to put them on the site.
+    localStorage.removeItem("oas-gh-token");
+
+    // Start from the website's saved layouts (or this device's preview)
+    S.ready.then(({ file }) => {
+      let src = file && file.layouts ? file.layouts : {};
+      // newest first: unsaved work in progress on this device, then this device's preview, then the website
+      for (const k of ["oas-layouts-preview", "oas-layouts-draft"]) { try { const p = JSON.parse(localStorage.getItem(k) || "null"); if (p && p.layouts && Object.keys(p.layouts).length) src = p.layouts; } catch (e) {} }
+      Object.keys(src).forEach(k => { if (keys.includes(k)) { layouts[k] = clone(src[k]); edited.add(k); } });
+      fillSelect(); draw(false);
+    });
+    window.addEventListener("resize", () => draw(true));
+  })();
+  </script>
+</body>
+</html>
