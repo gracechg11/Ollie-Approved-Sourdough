@@ -1128,3 +1128,15 @@ body.nav-open { overflow: hidden; }
   .menu-toggle { width: 40px; height: 40px; padding: 10px 9px; gap: 5px; margin: 0 6px 0 0; }
   .menu-toggle span { height: 1.8px; }
 }
+
+/* ---------- About: top heading. Words in the site font, wrapped around Grace's loaf ---------- */
+/* Sizes are in cqw (percent of the heading's width), so the words and the loaf scale together. */
+.loaf-heading { margin: .5rem 0 clamp(1.5rem, 4vw, 2.5rem); line-height: 1; }
+.loaf-title { position: relative; display: block; container-type: inline-size; width: min(90vw, 820px); margin-inline: auto; aspect-ratio: 1641 / 833; }
+.about-hero .loaf-title img.loaf-title-loaf { position: absolute; left: 20.66cqw; top: 0; width: 53.75cqw; height: auto; margin: 0; max-width: none; }
+.loaf-title-words { position: absolute; inset: 0 auto auto 0; width: 100cqw; padding-top: 2.4cqw; display: flex; flex-direction: column; text-align: left; font-size: 13.5cqw; line-height: 1.17; font-weight: 600; letter-spacing: -.01em; color: var(--olive); }
+.loaf-title-words > span { display: flex; justify-content: space-between; }
+/* Copy of the words, cut to the loaf's shape. Olive by default; cream with .overlap-cream. */
+.loaf-title-over { position: absolute; left: 20.66cqw; top: 0; width: 53.75cqw; height: 100%; overflow: hidden; -webkit-mask: url("assets/about-loaf.webp") 0 0 / 100% 100% no-repeat; mask: url("assets/about-loaf.webp") 0 0 / 100% 100% no-repeat; display: none; }
+.loaf-title-over .loaf-title-words { left: -20.66cqw; color: var(--cream); }
+.overlap-cream .loaf-title-over { display: block; }
