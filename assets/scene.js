@@ -142,8 +142,12 @@
 
   // Shop entry point: order -> html
   function scene({ loaves = [], smalls = [], packs = [] }) {
-    const s = sceneFor(loaves.length, packs.length, smalls.length);
-    return render(fill(layoutFor(keyOf(s)), { loaves: loaves.slice(0, s.n), smalls: smalls.slice(0, s.ms), boxes: packs.slice(0, s.nBox) }));
+    const s = sceneFor(loaves.length, packs.length, smalls.length), slots = layoutFor(keyOf(s));
+    const items = fill(slots, { loaves: loaves.slice(0, s.n), smalls: smalls.slice(0, s.ms), boxes: packs.slice(0, s.nBox) });
+    // Scale and centre exactly as the editor shows this scene (always a full 3-box stack there),
+    // so every piece sits where it was placed even when the order has only 1 or 2 boxes.
+    const asEditor = fill(slots, { loaves: loaves.slice(0, s.n), smalls: smalls.slice(0, s.ms), boxes: s.box ? [4, 6, 4] : [] });
+    return render(items, asEditor.length ? fitOf(asEditor) : undefined);
   }
 
   window.OASScene = { sceneFor, keyOf, parseKey, allKeys, label, defaultLayout, fill, fitOf, render, layoutFor, setLayouts, ready, scene, H, HR };
