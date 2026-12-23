@@ -243,7 +243,7 @@
       <div class="container form-wrap">
         <div class="form-intro">
           <h2 id="order-title" class="lettered"><img src="assets/title-place-order.webp" alt="Place your order!" width="1000" height="109" /></h2>
-          <p id="order-intro">Pay online with Apple Pay or card and your order is in. We'll email your receipt and the pickup address.</p>
+          <p>Pay online with Apple Pay or card and your order is in. We'll email your receipt and the pickup address.</p>
           <div class="cart-scene" aria-hidden="true">
             <div class="cart-pile"></div>
             <p class="cart-empty" id="cart-empty">Nothing here yet. <a href="#hungry">Pick some bread</a>.</p>
@@ -317,7 +317,7 @@
         <div class="section-head">
           <span class="eyebrow">Fresh every week</span>
           <h2 id="pickup-title" class="lettered"><img src="assets/title-pickup.webp" alt="Pick up details:" width="1100" height="130" /></h2>
-          <p id="pickup-intro">All orders are pickup only for now, on Saturdays. Bring a tote if you have one; loaves come wrapped in paper.</p>
+          <p>Order by Wednesday night and pick up that Saturday. Bring a tote if you have one; loaves come wrapped in paper.</p>
         </div>
         <div class="info-grid">
           <div class="info-card">
@@ -358,10 +358,8 @@
 
   <script>
     // ---- Configuration -----------------------------------------------------
-    // The first Saturday customers can pick up, like "2027-01-09". Leave it empty ("") to keep
-    // pre-orders closed: no pickup dates, no payments and no inquiries.
-    const FIRST_PICKUP = "";
-    const ORDERS_OPEN = FIRST_PICKUP !== "";
+    // The first Saturday customers can pick up. Orders before then are for this day.
+    const FIRST_PICKUP = "2027-01-02";
     // Inquiries open the visitor's email app addressed to this inbox.
     const ORDER_EMAIL = "orders@ollieapproved.com"; // bakery order email (switch to hello@ once it exists)
     // Online payments: the Cloudflare worker (worker/index.js) prices the order and starts the Stripe charge
@@ -421,32 +419,12 @@
       ...(boxCount() ? [{ size: state.box.size, items: { ...state.box.items } }] : [])];
     const nameOf = id => PRODUCTS.find(p => p.id === id).name;
 
-    // ---- Week label & year ---------------------------------------------------
-    (function () {
-      const now = new Date(), monday = new Date(now);
-      monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-      document.getElementById("week-label").textContent =
-        "Week of " + monday.toLocaleDateString("en-US", { month: "long", day: "numeric" });
-      document.getElementById("year").textContent = now.getFullYear();
-    })();
+    document.getElementById("year").textContent = new Date().getFullYear();
 
     // ---- Saturday pickup date --------------------------------------------------
-    // One batch a week: orders close Wednesday 8 pm for that Saturday; after that, the
-    // form offers the next Saturday. Never earlier than FIRST_PICKUP, and none while it is empty.
+    // Orders close Wednesday 8 pm for that Saturday; after that, they are for the next
+    // Saturday. Never earlier than FIRST_PICKUP.
     (function () {
-      const select = document.getElementById("f-pickup");
-      if (!ORDERS_OPEN) {
-        document.getElementById("week-label").textContent = "Opening soon";
-        document.getElementById("order-intro").textContent = "We're not taking orders just yet. Pre-orders open soon, with pickup on Saturdays.";
-        document.getElementById("pickup-intro").textContent = "Opening soon! Once we launch, all orders are pickup only, on Saturdays. Bring a tote if you have one; loaves come wrapped in paper.";
-        select.options[0].textContent = "Opening soon";
-        select.disabled = true;
-        const btn = document.getElementById("submit-btn");
-        btn.textContent = "Pre-orders open soon";
-        btn.disabled = true;
-        document.querySelector(".alt-pay").hidden = true;
-        return;
-      }
       const now = new Date(), cutoff = new Date(now);
       cutoff.setDate(now.getDate() + ((3 - now.getDay() + 7) % 7)); // the coming Wednesday (today if it is Wednesday)
       cutoff.setHours(20, 0, 0, 0);
@@ -454,10 +432,10 @@
       const first = new Date(FIRST_PICKUP + "T00:00:00"), next = new Date(cutoff);
       next.setDate(cutoff.getDate() + 3);
       const d = next < first ? first : next;
-      const label = d.toLocaleDateString("en-US", { weekday: "long" }) + " " +
-        d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", 9:00 am – 12:00 pm";
-      [...select.options].forEach(o => o.remove());
-      select.add(new Option(label, label)); // the only choice, so it is already picked
+      const day = month => "Saturday, " + d.toLocaleDateString("en-US", { month, day: "numeric" });
+      document.getElementById("f-pickup").replaceChildren(
+        new Option(day("short"), day("short").replace(",", "") + ", 9:00 am – 12:00 pm")); // the only choice, so it is already picked
+      document.getElementById("week-label").textContent = "For pickup " + day("long");
     })();
 
     // ---- Size buttons open one menu panel at a time --------------------------
@@ -971,7 +949,6 @@
 
     form.addEventListener("submit", e => {
       e.preventDefault();
-      if (!ORDERS_OPEN) return;
       if (payment) { confirmPayment(); return; }
       const d = checkForm();
       if (d) startPayment(d);
