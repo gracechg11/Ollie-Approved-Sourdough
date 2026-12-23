@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ollie Approved Sourdough" />
   <meta property="og:title" content="Ollie Approved Sourdough | Organic Bakery" />
-  <meta property="og:description" content="Small-batch sourdough, taste-tested by Ollie. Order online and pick up Thursday to Saturday." />
+  <meta property="og:description" content="Small-batch sourdough, taste-tested by Ollie. Order online and pick up on Saturday." />
   <meta property="og:url" content="https://ollie-approved.com/" />
   <meta property="og:image" content="https://ollie-approved.com/assets/share-card.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -26,12 +26,11 @@
     "url": "https://ollie-approved.com/",
     "logo": "https://ollie-approved.com/assets/favicon.png",
     "image": "https://ollie-approved.com/assets/share-card.jpg",
-    "description": "Small-batch sourdough with a slow 24-hour ferment, in classic or organic. Order online, pick up Thursday to Saturday.",
+    "description": "Small-batch sourdough with a slow 24-hour ferment, in classic or organic. Order online, pick up on Saturday.",
     "address": { "@type": "PostalAddress", "addressRegion": "GA", "addressCountry": "US" },
     "priceRange": "$",
     "paymentAccepted": "Credit card, Apple Pay, Zelle, Cash App, Venmo",
     "openingHoursSpecification": [
-      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Thursday", "Friday"], "opens": "16:00", "closes": "19:00" },
       { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "12:00" }
     ]
   }
@@ -244,7 +243,7 @@
       <div class="container form-wrap">
         <div class="form-intro">
           <h2 id="order-title" class="lettered"><img src="assets/title-place-order.webp" alt="Place your order!" width="1000" height="109" /></h2>
-          <p>Pay online with Apple Pay or card and your order is in. We'll email your receipt and the pickup address.</p>
+          <p id="order-intro">Pay online with Apple Pay or card and your order is in. We'll email your receipt and the pickup address.</p>
           <div class="cart-scene" aria-hidden="true">
             <div class="cart-pile"></div>
             <p class="cart-empty" id="cart-empty">Nothing here yet. <a href="#hungry">Pick some bread</a>.</p>
@@ -282,9 +281,6 @@
               <label for="f-pickup">Pickup day <span class="req" aria-hidden="true">*</span></label>
               <select id="f-pickup" required>
                 <option value="">Select a day</option>
-                <option>Thursday, 4:00 – 7:00 pm</option>
-                <option>Friday, 4:00 – 7:00 pm</option>
-                <option>Saturday, 9:00 am – 12:00 pm</option>
               </select>
               <p class="error-msg" id="f-pickup-err">Please choose a pickup day.</p>
             </div>
@@ -321,15 +317,13 @@
         <div class="section-head">
           <span class="eyebrow">Fresh every week</span>
           <h2 id="pickup-title" class="lettered"><img src="assets/title-pickup.webp" alt="Pick up details:" width="1100" height="130" /></h2>
-          <p>All orders are pickup only for now. Bring a tote if you have one; loaves come wrapped in paper.</p>
+          <p id="pickup-intro">All orders are pickup only for now, on Saturdays. Bring a tote if you have one; loaves come wrapped in paper.</p>
         </div>
         <div class="info-grid">
           <div class="info-card">
             <h3>When</h3>
             <table class="schedule">
               <tbody>
-                <tr><th scope="row">Thursday</th><td>4:00 – 7:00 pm</td></tr>
-                <tr><th scope="row">Friday</th><td>4:00 – 7:00 pm</td></tr>
                 <tr><th scope="row">Saturday</th><td>9:00 am – 12:00 pm</td></tr>
                 <tr><th scope="row">Order by</th><td>Wednesday, 8:00 pm</td></tr>
               </tbody>
@@ -356,7 +350,7 @@
 
   <footer class="pattern-bg">
     <img src="assets/logo-badge-orange.webp" alt="Ollie Approved Sourdough, organic bakery, est. 2026" width="600" height="719" />
-    <p>Pickup Thursday – Saturday &middot; Order by Wednesday 8 pm</p>
+    <p>Saturday pickup only &middot; Order by Wednesday 8 pm</p>
     <p class="license">Georgia Dept. of Agriculture Cottage Food ID #19438833</p>
     <p class="footer-links"><a href="policies.html">Ordering, allergen &amp; privacy policies</a></p>
     <p>&copy; <span id="year"></span> Ollie Approved Sourdough</p>
@@ -364,6 +358,10 @@
 
   <script>
     // ---- Configuration -----------------------------------------------------
+    // The first Saturday customers can pick up, like "2027-01-09". Leave it empty ("") to keep
+    // pre-orders closed: no pickup dates, no payments and no inquiries.
+    const FIRST_PICKUP = "";
+    const ORDERS_OPEN = FIRST_PICKUP !== "";
     // Inquiries open the visitor's email app addressed to this inbox.
     const ORDER_EMAIL = "orders@ollieapproved.com"; // bakery order email (switch to hello@ once it exists)
     // Online payments: the Cloudflare worker (worker/index.js) prices the order and starts the Stripe charge
@@ -432,23 +430,34 @@
       document.getElementById("year").textContent = now.getFullYear();
     })();
 
-    // ---- Pickup days with dates ------------------------------------------------
-    // Orders close Wednesday 8 pm for that week's Thursday to Saturday pickups;
-    // after that, the menu offers next week's days.
+    // ---- Saturday pickup date --------------------------------------------------
+    // One batch a week: orders close Wednesday 8 pm for that Saturday; after that, the
+    // form offers the next Saturday. Never earlier than FIRST_PICKUP, and none while it is empty.
     (function () {
-      const SLOTS = [[4, "4:00 – 7:00 pm"], [5, "4:00 – 7:00 pm"], [6, "9:00 am – 12:00 pm"]]; // [weekday, hours]
+      const select = document.getElementById("f-pickup");
+      if (!ORDERS_OPEN) {
+        document.getElementById("week-label").textContent = "Opening soon";
+        document.getElementById("order-intro").textContent = "We're not taking orders just yet. Pre-orders open soon, with pickup on Saturdays.";
+        document.getElementById("pickup-intro").textContent = "Opening soon! Once we launch, all orders are pickup only, on Saturdays. Bring a tote if you have one; loaves come wrapped in paper.";
+        select.options[0].textContent = "Opening soon";
+        select.disabled = true;
+        const btn = document.getElementById("submit-btn");
+        btn.textContent = "Pre-orders open soon";
+        btn.disabled = true;
+        document.querySelector(".alt-pay").hidden = true;
+        return;
+      }
       const now = new Date(), cutoff = new Date(now);
       cutoff.setDate(now.getDate() + ((3 - now.getDay() + 7) % 7)); // the coming Wednesday (today if it is Wednesday)
       cutoff.setHours(20, 0, 0, 0);
       if (now >= cutoff) cutoff.setDate(cutoff.getDate() + 7);
-      const select = document.getElementById("f-pickup");
-      [...select.options].slice(1).forEach(o => o.remove());
-      SLOTS.forEach(([day, hours]) => {
-        const d = new Date(cutoff); d.setDate(cutoff.getDate() + (day - 3));
-        const label = d.toLocaleDateString("en-US", { weekday: "long" }) + " " +
-          d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " + hours;
-        select.add(new Option(label, label));
-      });
+      const first = new Date(FIRST_PICKUP + "T00:00:00"), next = new Date(cutoff);
+      next.setDate(cutoff.getDate() + 3);
+      const d = next < first ? first : next;
+      const label = d.toLocaleDateString("en-US", { weekday: "long" }) + " " +
+        d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", 9:00 am – 12:00 pm";
+      [...select.options].forEach(o => o.remove());
+      select.add(new Option(label, label)); // the only choice, so it is already picked
     })();
 
     // ---- Size buttons open one menu panel at a time --------------------------
@@ -962,6 +971,7 @@
 
     form.addEventListener("submit", e => {
       e.preventDefault();
+      if (!ORDERS_OPEN) return;
       if (payment) { confirmPayment(); return; }
       const d = checkForm();
       if (d) startPayment(d);
