@@ -368,17 +368,19 @@
     let payment = null; // { stripe, elements, amount } once the payment box is showing
 
     // The menu. Swap `photo` for each loaf's own picture as new photos come in.
+    // `loafPhoto` is only for the big loaf; without it the big loaf uses `photo` too.
     const PRODUCTS = [
       { id: "pretzel", name: "Pretzel Bun", photo: "assets/bread-pretzel-bun.webp",
         desc: "Deep mahogany crust, soft chewy middle, flaky salt.", addins: "Food-grade lye bath, pretzel salt" },
       { id: "classic", name: "Classic Loaf", photo: "assets/bread-mock-loaf.webp",
         desc: "Our everyday sourdough: crackly crust, tangy open crumb.", addins: "Just the four base ingredients" },
-      { id: "honey-walnut", name: "Honey Walnut", photo: "assets/bread-mock-loaf.webp",
+      { id: "honey-walnut", name: "Honey Walnut", photo: "assets/bread-mock-loaf.webp", loafPhoto: "assets/bread-honey-walnut.webp",
         flavored: true, desc: "Toasted walnuts and a drizzle of local honey.", addins: "Honey, toasted walnuts (tree nuts)" },
       { id: "blueberry-lemon", name: "Blueberry Lemon", photo: "assets/bread-mock-loaf.webp",
         flavored: true, desc: "Bright lemon zest with sweet dried blueberries.", addins: "Dried blueberries, fresh lemon zest" }
     ];
     const LOAF_MAX = 6;
+    const loafPhoto = p => p.loafPhoto || p.photo;
 
     // The sweet treat. Change the name, description and price here (and the price in worker/index.js).
     const TREAT = { name: "Sweet treat", desc: "A little something sweet from the oven, baked fresh for pickup.", max: 6 };
@@ -463,7 +465,7 @@
         card.innerHTML = `
           <span class="qty-badge" aria-hidden="true">x0</span>
           <button type="button" class="product-add">
-            <span class="product-photo"><img src="${p.photo}" alt="" loading="lazy" /></span>
+            <span class="product-photo"><img src="${group === "loaf" ? loafPhoto(p) : p.photo}" alt="" loading="lazy" /></span>
             <span class="product-name"></span>
             <span class="organic-chip">Organic</span>
             <span class="product-desc"></span>
@@ -605,7 +607,7 @@
     // ---- Checkout cart: one picture per bread, big loaves bigger ----------------
     function renderCart() {
       const photoOf = id => PRODUCTS.find(p => p.id === id).photo, pics = [], minis = [];
-      PRODUCTS.forEach(p => { for (let i = 0; i < state.loaf[p.id]; i++) pics.push({ src: p.photo, big: true }); });
+      PRODUCTS.forEach(p => { for (let i = 0; i < state.loaf[p.id]; i++) pics.push({ src: loafPhoto(p), big: true }); });
       PRODUCTS.forEach(p => { for (let i = 0; i < state.minis[p.id]; i++) minis.push({ src: p.photo }); });
       for (let i = 0; i < state.treat.qty; i++) pics.push({ src: "assets/bread-pretzel-bun.webp", treat: true });
       // Loaves come wrapped in Grace's tied bag and stand in a row (two staggered rows past 3);
@@ -616,7 +618,7 @@
 
       // Cart panel list: each line with − / + (a box can only be removed whole)
       const rows = [];
-      PRODUCTS.forEach(p => { if (state.loaf[p.id]) rows.push({ cat: "loaf", key: "loaf:" + p.id, pic: p.photo, name: /loaf/i.test(p.name) ? p.name : `${p.name} loaf`, n: state.loaf[p.id], each: loafPrice(p.id) }); });
+      PRODUCTS.forEach(p => { if (state.loaf[p.id]) rows.push({ cat: "loaf", key: "loaf:" + p.id, pic: loafPhoto(p), name: /loaf/i.test(p.name) ? p.name : `${p.name} loaf`, n: state.loaf[p.id], each: loafPrice(p.id) }); });
       PRODUCTS.forEach(p => { if (state.minis[p.id]) rows.push({ cat: "mini", key: "mini:" + p.id, pic: p.photo, small: true, name: `${p.name} mini`, n: state.minis[p.id], each: miniPrice(p.id) }); });
       const packNote = items => PRODUCTS.filter(p => items[p.id]).map(p => `${items[p.id]} ${p.name}`).join(", ");
       state.packs.forEach((p, i) => rows.push({ cat: "pack", key: "pack:" + i, pic: `assets/pack-box${p.size}.webp`, name: `Box of ${p.size} minis`, note: packNote(p.items), n: p.qty, each: boxPrice(p.size) }));
