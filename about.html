@@ -158,9 +158,9 @@
 
         <div class="flavor-tabs" role="tablist" aria-label="Flavors" aria-orientation="vertical">
           <button type="button" role="tab" id="tab-pretzel" data-flavor="pretzel" aria-controls="flavor-panel" aria-selected="true"><span class="ft-name">Pretzel Bun</span><span class="ft-pic"><img src="assets/bread-pretzel-bun.webp" alt="" /></span></button>
-          <button type="button" role="tab" id="tab-classic" data-flavor="classic" aria-controls="flavor-panel" aria-selected="false" tabindex="-1"><span class="ft-name">Classic Loaf</span><span class="ft-pic"><img src="assets/bread-mock-loaf.webp" alt="" /></span></button>
-          <button type="button" role="tab" id="tab-honey-walnut" data-flavor="honey-walnut" aria-controls="flavor-panel" aria-selected="false" tabindex="-1"><span class="ft-name">Honey Walnut</span><span class="ft-pic"><img src="assets/bread-honey-walnut.webp" alt="" /></span></button>
-          <button type="button" role="tab" id="tab-blueberry-lemon" data-flavor="blueberry-lemon" aria-controls="flavor-panel" aria-selected="false" tabindex="-1"><span class="ft-name">Blueberry Lemon</span><span class="ft-pic"><img src="assets/bread-mock-loaf.webp" alt="" /></span></button>
+          <button type="button" role="tab" id="tab-classic" data-flavor="classic" aria-controls="flavor-panel" aria-selected="false" tabindex="-1"><span class="ft-name">Classic Loaf</span><span class="ft-pic"><img src="assets/bread-big-loaf.webp" alt="" /></span></button>
+          <button type="button" role="tab" id="tab-honey-walnut" data-flavor="honey-walnut" aria-controls="flavor-panel" aria-selected="false" tabindex="-1"><span class="ft-name">Honey Walnut</span><span class="ft-pic"><img src="assets/bread-big-loaf.webp" alt="" /></span></button>
+          <button type="button" role="tab" id="tab-blueberry-lemon" data-flavor="blueberry-lemon" aria-controls="flavor-panel" aria-selected="false" tabindex="-1"><span class="ft-name">Blueberry Lemon</span><span class="ft-pic"><img src="assets/bread-big-loaf.webp" alt="" /></span></button>
         </div>
 
         <div class="flavor-panel" id="flavor-panel" role="tabpanel" aria-labelledby="tab-pretzel" aria-live="polite">
@@ -273,13 +273,13 @@
         { id: "pretzel", name: "Pretzel Bun", photo: "assets/bread-pretzel-bun.webp", loaf: 8, flavored: false,
           desc: "Deep mahogany crust, soft chewy middle, flaky salt. Dipped in a food-grade lye bath before baking.",
           extras: [["Food-grade lye bath for the crust (it bakes off completely)"], ["Pretzel salt"]], nuts: false },
-        { id: "classic", name: "Classic Loaf", photo: "assets/bread-mock-loaf.webp", loaf: 8, flavored: false,
+        { id: "classic", name: "Classic Loaf", photo: "assets/bread-big-loaf.webp", loaf: 8, flavored: false,
           desc: "Our everyday sourdough: crackly crust, tangy open crumb. Just the four base ingredients.",
           extras: [], nuts: false },
-        { id: "honey-walnut", name: "Honey Walnut", photo: "assets/bread-honey-walnut.webp", loaf: 10, flavored: true,
+        { id: "honey-walnut", name: "Honey Walnut", photo: "assets/bread-big-loaf.webp", loaf: 10, flavored: true,
           desc: "Toasted walnuts folded through the dough with a drizzle of local honey.",
           extras: [["Honey", 1], ["Toasted walnuts", 1]], nuts: true },
-        { id: "blueberry-lemon", name: "Blueberry Lemon", photo: "assets/bread-mock-loaf.webp", loaf: 10, flavored: true,
+        { id: "blueberry-lemon", name: "Blueberry Lemon", photo: "assets/bread-big-loaf.webp", loaf: 10, flavored: true,
           desc: "Bright lemon zest with sweet dried blueberries.",
           extras: [["Dried blueberries", 1], ["Fresh lemon zest", 1]], nuts: false }
       ];
