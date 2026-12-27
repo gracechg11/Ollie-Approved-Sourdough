@@ -915,7 +915,8 @@
           clientSecret: data.clientSecret,
           appearance: { theme: "stripe", variables: { colorPrimary: "#2B3210", colorText: "#2B3210", borderRadius: "10px", fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" } }
         });
-        elements.create("payment", { layout: "tabs" }).mount("#payment-element");
+        // Apple Pay (and Google Pay) first, so they never get tucked into the "more" menu behind other methods
+        elements.create("payment", { layout: "tabs", paymentMethodOrder: ["apple_pay", "google_pay", "card"], wallets: { applePay: "auto", googlePay: "auto" } }).mount("#payment-element");
         payment = { stripe, elements, amount: data.amount, lines: data.lines, name: d.name, pickup: d.pickup };
         $("pay-step").hidden = false;
         submitBtn.textContent = `Pay ${money(data.amount / 100)}`;
