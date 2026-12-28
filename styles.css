@@ -274,6 +274,8 @@ textarea { min-height: 100px; resize: vertical; }
 footer { background: var(--cream); color: var(--olive); border-top: 2px solid var(--line); padding-block: 2.5rem; text-align: center; font-size: .92rem; }
 footer img { width: 150px; margin: 0 auto 1rem; }
 footer p { margin: .2rem 0; }
+/* Statement Georgia requires on pages that sell cottage food: keep it at 10pt (13.4px) or larger */
+footer .cottage-notice { max-width: 34rem; margin: .5rem auto; padding-inline: 1rem; }
 
 /* ---------- Bigger "How hungry are you?" ---------- */
 #hungry { padding-top: clamp(2.5rem, 6vw, 4rem); }
